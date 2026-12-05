@@ -2,10 +2,12 @@ package dev.hermeskotlin.core.bots
 
 import dev.hermeskotlin.core.connection.ConnectionState
 import dev.hermeskotlin.core.connection.GatewayConnection
-import dev.hermeskotlin.core.rpc.JsonRpcClient
-import dev.hermeskotlin.core.rpc.RpcException
+import dev.hermeskotlin.core.gateway.GatewayUrl
+import dev.hermeskotlin.core.profiles.ProfilesApi
 import dev.hermeskotlin.core.profiles.UI_META_ATTEMPTS
 import dev.hermeskotlin.core.profiles.writeUiMeta
+import dev.hermeskotlin.core.rpc.JsonRpcClient
+import dev.hermeskotlin.core.rpc.RpcException
 import dev.hermeskotlin.core.sessions.createTitledChat
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -15,6 +17,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -22,12 +25,29 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 class BotsApi(private val connection: GatewayConnection) : BotChatBackend {
 
     /** `profiles.list`: every profile as a bot, with its chat previews and look. Cheap: the gateway caches it per profile. */
-    suspend fun roster(): BotRoster = parseBotRoster(client().request("profiles.list", JsonObject(emptyMap())))
+    suspend fun roster(): BotRoster = roster(client())
+
+    private suspend fun roster(client: JsonRpcClient): BotRoster =
+        parseBotRoster(client.request("profiles.list", JsonObject(emptyMap())))
+
+    /** A call takes its picture from the profile handling its audio on the resolved gateway. */
+    suspend fun callPicture(gateway: GatewayUrl, profile: String?, profiles: ProfilesApi): ByteArray? {
+        val connected = (connection.state.value as? ConnectionState.Connected)
+            ?.takeIf { it.gateway == gateway } ?: return null
+        val name = profile ?: profiles.launchProfile(gateway) ?: return null
+        if (connection.state.value !== connected) return null
+        val bots = roster(connected.client).bots
+        val bot = bots.firstOrNull { it.name == name } ?: return null
+        if (!bot.hasAvatar || connection.state.value !== connected) return null
+        return avatar(connected.client, bot.name)?.takeIf { connection.state.value === connected && showsPicture(bot, it) }
+    }
 
     /** The bot's picture (`profiles.get_asset`), or null when it has none and draws its shape instead. */
+    suspend fun avatar(name: String): ByteArray? = avatar(client(), name)
+
     @OptIn(ExperimentalEncodingApi::class)
-    suspend fun avatar(name: String): ByteArray? {
-        val reply = client().request(
+    private suspend fun avatar(client: JsonRpcClient, name: String): ByteArray? {
+        val reply = client.request(
             "profiles.get_asset",
             buildJsonObject {
                 put("name", name)
@@ -37,6 +57,24 @@ class BotsApi(private val connection: GatewayConnection) : BotChatBackend {
         if ((reply["found"] as? JsonPrimitive)?.booleanOrNull != true) return null
         val data = (reply["data"] as? JsonPrimitive)?.contentOrNull ?: return null
         return runCatching { Base64.decode(data.substringAfter("base64,")) }.getOrNull()
+    }
+
+    /**
+     * Sets [name]'s picture (`profiles.set_asset`): [png] as the bot's face on every client, Desktop's included,
+     * or null to take it away so its shape is drawn again. The gateway keeps one PNG, JPEG or WebP of up to 2 MB.
+     */
+    @OptIn(ExperimentalEncodingApi::class)
+    suspend fun setAvatar(name: String, png: ByteArray?) {
+        val reply = client().request(
+            "profiles.set_asset",
+            buildJsonObject {
+                put("name", name)
+                put("asset", "avatar")
+                if (png == null) put("clear", true) else put("data", "data:image/png;base64," + Base64.encode(png))
+            },
+            timeoutMs = SLOW_MS,
+        ) as? JsonObject
+        if ((reply?.get("ok") as? JsonPrimitive)?.booleanOrNull != true) throw RpcException(0, "The gateway didn't keep the picture.")
     }
 
     /**
@@ -121,7 +159,8 @@ class BotsApi(private val connection: GatewayConnection) : BotChatBackend {
      * bot just made: any other open must never send it (each one is a model turn in the user's name).
      */
     suspend fun startWithIntro(profile: String): String {
-        val (runtime, stored) = startChat(profile)
+        // Not the chat a titled create would hand back: another client may have opened it first, and greeted it.
+        val (runtime, stored) = startChat(profile, reuse = false)
         client().request(
             "prompt.submit",
             buildJsonObject {
@@ -189,6 +228,33 @@ class BotsApi(private val connection: GatewayConnection) : BotChatBackend {
     }
 
     /**
+     * Saves an edit with a new picture ([png]), or with the picture taken away (null), in the order that never
+     * tells a client to draw a picture that isn't there: a new one goes up before the look that says
+     * `imageKind: photo`, and one taken away goes once the look no longer says so. When the gateway doesn't keep
+     * the picture, the rest is still saved (without the `imageKind` that would name it) and what went wrong comes
+     * back; null when all of it was kept. When the rest fails it throws, as [editBot] does, and a picture to take
+     * away is left in place.
+     */
+    suspend fun editBotWithAvatar(name: String, description: String?, soul: String?, look: Map<String, JsonElement?>, png: ByteArray?): Exception? {
+        if (png == null) {
+            editBot(name, description, soul, look)
+            return avatarProblem { setAvatar(name, null) }
+        }
+        val problem = avatarProblem { setAvatar(name, png) }
+        editBot(name, description, soul, if (problem == null) look else look - "imageKind")
+        return problem
+    }
+
+    private suspend fun avatarProblem(write: suspend () -> Unit): Exception? = try {
+        write()
+        null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        e
+    }
+
+    /**
      * Sets the model [profile] runs ([provider]'s [model]): the bot's own, which every chat following its
      * configuration picks up, its Bot Chat included. The gateway may want a pick confirmed first (a costly
      * or data-sharing model): then nothing is written and its warning comes back, to send again with
@@ -235,8 +301,9 @@ class BotsApi(private val connection: GatewayConnection) : BotChatBackend {
         return name
     }
 
-    private suspend fun startChat(profile: String): Pair<String, String> =
-        client().createTitledChat(profile, BOT_CHAT_TITLE, taken = { BotChatTakenException() }) {
+    /** [reuse]: on the session authority, the profile's Bot Chat when it has one (see [createTitledChat]). */
+    private suspend fun startChat(profile: String, reuse: Boolean = true): Pair<String, String> =
+        client().createTitledChat(profile, BOT_CHAT_TITLE, taken = { BotChatTakenException() }, reuse = reuse) {
             put("hidden", true)
             put("follow_profile_config", true)
         }

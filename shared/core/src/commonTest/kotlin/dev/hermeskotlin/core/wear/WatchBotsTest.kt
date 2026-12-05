@@ -8,9 +8,12 @@ import dev.hermeskotlin.core.chat.ChatHost
 import dev.hermeskotlin.core.bots.BotsApi
 import dev.hermeskotlin.core.bots.BotChats
 import dev.hermeskotlin.core.gateway.GatewayRepository
+import dev.hermeskotlin.core.gateway.GatewayUrl
 import dev.hermeskotlin.core.gateway.SavedGateway
+import dev.hermeskotlin.core.profiles.ProfilesApi
 import dev.hermeskotlin.core.profiles.ProfileStore
 import dev.hermeskotlin.core.rpc.FakeGateway
+import dev.hermeskotlin.core.rpc.event
 import dev.hermeskotlin.core.rpc.json
 import dev.hermeskotlin.core.rpc.param
 import dev.hermeskotlin.core.sessions.SessionsApi
@@ -20,6 +23,8 @@ import dev.hermeskotlin.core.voice.AudioApi
 import dev.hermeskotlin.core.settings.SettingsStore
 import dev.hermeskotlin.core.settings.CallTarget
 import dev.hermeskotlin.wearlink.DefaultCallTarget
+import dev.hermeskotlin.wearlink.HistoryPage
+import dev.hermeskotlin.wearlink.HistoryRequest
 import dev.hermeskotlin.wearlink.WatchScope
 import dev.hermeskotlin.wearlink.WatchAsk
 import dev.hermeskotlin.wearlink.WearJson
@@ -27,6 +32,7 @@ import dev.hermeskotlin.wearlink.WearPaths
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -46,13 +52,18 @@ class WatchBotsTest {
             messages += path to WearJson.decode<JsonObject>(data)!!
             return true
         }
-        override suspend fun stream(node: String, path: String, data: ByteArray) = true
+        val streams = mutableListOf<Pair<String, ByteArray>>()
+        override suspend fun stream(node: String, path: String, data: ByteArray): Boolean {
+            streams += path to data
+            return true
+        }
     }
     private var transcribedProfile: String? = null
     private val voiceChecks = mutableListOf<String?>()
     private data class Setup(val relay: WatchRelay, val gateway: FakeGateway, val outbox: Outbox, val settings: SettingsStore)
 
-    private suspend fun TestScope.setup(profiles: String = roster, store: KeyValueStore = InMemoryKeyValueStore(), liveForAll: Boolean = false): Setup {
+    private suspend fun TestScope.setup(profiles: String = roster, store: KeyValueStore = InMemoryKeyValueStore(), liveForAll: Boolean = false,
+        words: WatchCallWords = WatchCallWords.English): Setup {
         val gateway = FakeGateway(backgroundScope).apply {
             ready = { FakeGateway.QUIET_READY }
             http = { request ->
@@ -81,7 +92,7 @@ class WatchBotsTest {
         val bots = BotsApi(gateway.connection)
         val settings = SettingsStore(store, backgroundScope)
         val relay = WatchRelay(gateways, auth, ProfileStore(store), gateway.connection, sessions,
-            AudioApi(gateway.client), ChatHost(gateway.connection, sessions, backgroundScope), backgroundScope, outbox, bots, BotChats(bots), settings)
+            AudioApi(gateway.client), ChatHost(gateway.connection, sessions, backgroundScope), backgroundScope, outbox, bots, BotChats(bots), settings, ProfilesApi(gateway.client), words)
         return Setup(relay, gateway, outbox, settings)
     }
 
@@ -172,6 +183,27 @@ class WatchBotsTest {
         s.settings.update { it.copy(callTargets = mapOf(FakeGateway.URL.value to CallTarget(profile = "removed"))) }
         assertTrue(s.target("missing").error != null)
         assertTrue(s.gateway.sent("session.create").isEmpty())
+    }
+
+    @Test
+    fun whyACallCantStartIsToldInTheAppsLanguage() = runTest {
+        val german = mapOf(
+            WatchCallLine.ConversationChanged to "Die Unterhaltung hat sich geändert.",
+            WatchCallLine.TargetBotGone to "Diesen Bot gibt es nicht mehr.",
+            WatchCallLine.TargetChanged to "Das Standard-Anrufziel hat sich geändert.",
+            WatchCallLine.BotUnavailable to "Dieser Bot ist nicht mehr verfügbar.",
+        )
+        val s = setup(liveForAll = true, words = { german[it] ?: error("No words for $it") })
+        val wrong = WatchScope("https://other.example")
+        assertEquals("Die Unterhaltung hat sich geändert.", assertIs<CallChat.Failed>(s.relay.chatForCall("ordinary", scope = wrong)).message)
+        assertEquals("Dieser Bot ist nicht mehr verfügbar.", assertIs<CallChat.Failed>(s.relay.chatForCall(null, "removed")).message)
+        s.settings.update { it.copy(callTargets = mapOf(FakeGateway.URL.value to CallTarget(profile = "removed"))) }
+        assertEquals("Diesen Bot gibt es nicht mehr.", s.target("missing").error)
+        s.settings.update { it.copy(callTargets = emptyMap()) }
+        val target = s.target("fresh")
+        s.settings.update { it.copy(callTargets = mapOf(FakeGateway.URL.value to CallTarget(sessionId = "ordinary"))) }
+        assertEquals("Das Standard-Anrufziel hat sich geändert.",
+            assertIs<CallChat.Failed>(s.relay.chatForCall(target.chatId, defaultRequestId = "fresh", node = "watch")).message)
     }
 
     @Test
@@ -304,6 +336,19 @@ class WatchBotsTest {
     }
 
     @Test
+    fun unansweredPictureLookupTimesOutWithoutEndingTheCall() = runTest {
+        val s = setup()
+        val call = assertIs<CallChat.Ready>(s.relay.chatForCall("stale", "assistant"))
+        s.gateway.answer = { null }
+        val started = testScheduler.currentTime
+
+        assertEquals(null, s.relay.callPicture(call))
+        assertEquals(3_000L, testScheduler.currentTime - started)
+        assertEquals(null, s.relay.callPicture(call.copy(gateway = GatewayUrl.parse("https://other.example"))))
+        assertEquals(3_000L, testScheduler.currentTime - started)
+    }
+
+    @Test
     fun delayedListsKeepTheirRequestedProfileAndIdentity() = runTest {
         val memory = InMemoryKeyValueStore()
         val profiles = ProfileStore(memory)
@@ -409,6 +454,40 @@ class WatchBotsTest {
         assertEquals("true", s.outbox.messages.last { it.first == WearPaths.STATUS }.second["liveVoice"]?.jsonPrimitive?.content)
     }
 
+    /**
+     * A spoken ask whose reply has no words left once cleaned up ("?!") makes no speech pieces: it is told as nothing
+     * to read, not as speech coming, which would leave the watch waiting for clips that never come.
+     */
+    @Test
+    fun aReplyWithNoWordsToSayIsNotPromisedToTheWatchAsSpeech() = runTest {
+        val s = setup()
+        val speakRequests = mutableListOf<String>()
+        val http = s.gateway.http
+        s.gateway.http = { request ->
+            if (request.url.encodedPath == "/api/audio/speak") speakRequests += request.url.encodedPath
+            http(request)
+        }
+        val answer = s.gateway.answer
+        s.gateway.answer = { call ->
+            if (call.method == "prompt.submit") {
+                backgroundScope.launch {
+                    delay(100)
+                    call.socket.push(event("message.start", "runtime"))
+                    call.socket.push(event("message.complete", "runtime", """{"text":"?!","status":"complete"}"""))
+                }
+                """{"status":"streaming"}"""
+            } else answer(call)
+        }
+        s.relay.ask("watch", WatchAsk("quiet", "hello", "ordinary", speak = true, scope = WatchScope(FakeGateway.URL.value)))
+        fun quiet(message: Pair<String, JsonObject>) =
+            message.first == WearPaths.REPLY && message.second["askId"]?.jsonPrimitive?.content == "quiet"
+        until { s.outbox.messages.any { quiet(it) && it.second["phase"]?.jsonPrimitive?.content == "Done" } }
+        val done = s.outbox.messages.last(::quiet).second
+        assertEquals("Done", done["phase"]?.jsonPrimitive?.content)
+        assertEquals("Off", done["speech"]?.jsonPrimitive?.content ?: "Off")
+        assertTrue(speakRequests.isEmpty(), "asked the gateway to say $speakRequests")
+    }
+
     @Test
     fun incomingCallsStillUseTheLaunchProfileAfterCheckingABot() = runTest {
         val s = setup(liveForAll = true)
@@ -416,5 +495,36 @@ class WatchBotsTest {
         s.relay.checkLiveVoice()
         until { s.relay.talksLive }
         assertEquals(listOf<String?>(null), voiceChecks)
+    }
+
+    @Test
+    fun historyPagesGoAsAMessageOrOverAChannelWhenLarge() = runTest {
+        val s = setup()
+        var text = "a short reply"
+        s.gateway.http = { request ->
+            if (request.url.encodedPath == "/api/sessions/ordinary/messages") {
+                val rows = (1..20).joinToString(",") { """{"id":$it,"role":"assistant","content":"$text"}""" }
+                json("""{"session_id":"ordinary","messages":[$rows]}""")
+            } else json("{}")
+        }
+        val here = WatchScope(FakeGateway.URL.value)
+        s.relay.history("watch", HistoryRequest("small", here, here, "ordinary"))
+        until { s.outbox.messages.any { it.first == WearPaths.HISTORY } }
+        val small = WearJson.decode<HistoryPage>(WearJson.encode(s.outbox.messages.single { it.first == WearPaths.HISTORY }.second))!!
+        assertEquals("small", small.request.requestId)
+        assertEquals(List(20) { "a short reply" }, small.messages.map { it.text })
+        assertEquals(20, small.nextOffset)
+        assertTrue(s.outbox.streams.isEmpty())
+
+        // Twenty long replies are past a Data Layer message's limit, so the page goes over a channel on the same path.
+        text = "x".repeat(10_000)
+        s.relay.history("watch", HistoryRequest("large", here, here, "ordinary"))
+        until { s.outbox.streams.isNotEmpty() }
+        val (path, bytes) = s.outbox.streams.single()
+        assertEquals(WearPaths.HISTORY, path)
+        val large = WearJson.decode<HistoryPage>(bytes)!!
+        assertEquals("large", large.request.requestId)
+        assertEquals(20, large.messages.size)
+        assertEquals(1, s.outbox.messages.count { it.first == WearPaths.HISTORY })
     }
 }

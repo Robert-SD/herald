@@ -77,6 +77,27 @@
     <string name="app_offline_retrying">Offline · újrapróbálás %1$d mp múlva</string>
     <string name="app_session_expired">Lejárt a munkamenet</string>
     <string name="app_connection_refused">A kapcsolat elutasítva</string>
+    <string name="app_failure_host_not_found">%1$s nem található.</string>
+    <string name="app_failure_refused">%1$s elutasította a kapcsolatot. Fut a Gateway?</string>
+    <string name="app_failure_no_route">Nincs útvonal ide: %1$s. Ez az eszköz a hálózatán van?</string>
+    <string name="app_failure_connect_timeout">%1$s nem válaszolt.</string>
+    <string name="app_failure_offline">Ez az eszköz offline.</string>
+    <string name="app_failure_tls_untrusted">%1$s tanúsítványa nem megbízható.</string>
+    <string name="app_failure_tls_hostname">A tanúsítvány nem egyezik ezzel: %1$s.</string>
+    <string name="app_failure_tls_expired">%1$s tanúsítványa lejárt.</string>
+    <string name="app_failure_tls_client_cert">%1$s kliens-tanúsítványt kér.</string>
+    <string name="app_failure_tls_handshake">Nem sikerült biztonságos kapcsolatot létesíteni ezzel: %1$s.</string>
+    <string name="app_failure_gateway_down">%1$s válasza %2$d: a mögötte lévő Gateway nem fut.</string>
+    <string name="app_failure_server_error">%1$s válasza %2$d: hiba történt a Gateway-ben.</string>
+    <string name="app_failure_login_redirect">%1$s bejelentkezési oldalra küldte az alkalmazást.</string>
+    <string name="app_failure_no_chat_route">%1$s nem rendelkezik csevegési végponttal (/api/ws).</string>
+    <string name="app_failure_forbidden">%1$s elutasította a csevegési kapcsolatot.</string>
+    <string name="app_failure_ticket_rejected">%1$s nem fogadta el a kapcsolat bejelentkezését.</string>
+    <string name="app_failure_session_expired">A bejelentkezésed ide lejárt: %1$s.</string>
+    <string name="app_failure_no_response">%1$s elérhető, de nem válaszolt időben.</string>
+    <string name="app_failure_unexpected_reply">%1$s nem Hermesként válaszolt.</string>
+    <string name="app_failure_closed">A kapcsolat ezzel lezárult: %1$s (%2$d).</string>
+    <string name="app_failure_dropped">A kapcsolat megszakadt ezzel: %1$s.</string>
     <string name="app_sign_in_again">A munkameneted lejárt. Jelentkezz be újra.</string>
     <string name="app_chat_fallback_title">Csevegés</string>
     <string name="app_untitled_session">Névtelen munkamenet</string>
@@ -205,9 +226,6 @@
     <string name="wallpaper_not_an_image">Ez a fájl nem olyan kép, amelyet a Kyllene be tud olvasni.</string>
     <string name="wallpaper_read_failed">Nem sikerült beolvasni a képet.</string>
 
-    <string name="update_renamed">A Herald mostantól Kyllene</string>
-    <string name="update_renamed_detail">Ugyanaz az alkalmazás új névvel és ikonnal. A bejelentkezésed, a csevegéseid és a beállításaid megmaradnak.</string>
-    <string name="update_got_it">Értem</string>
 
     <string name="gateways_title">Gateway-ek</string>
     <string name="gateways_detail">Minden Gateway egy külön Hermes, saját profilokkal és csevegésekkel.</string>
@@ -226,6 +244,11 @@
     <string name="gateways_pick">Kiválasztás…</string>
     <string name="gateways_change">Módosítás…</string>
     <string name="gateways_clear">Törlés</string>
+    <string name="gateways_same_machine">Ugyanaz a gép, mint…</string>
+    <string name="gateways_same_machine_detail">Ha a(z) „%1$s” nem válaszol, a Kyllene átvált egy másik, ugyanehhez a géphez mentett címre.</string>
+    <string name="gateways_same_machine_none">Egyik sem</string>
+    <string name="gateways_same_machine_as">Ugyanaz a gép, mint %1$s</string>
+    <string name="gateways_failed_over">%1$s nem volt elérhető. Átváltva erre: %2$s.</string>
 
     <string name="connect_welcome">Üdv a Kyllene-ben</string>
     <string name="connect_welcome_detail">Csatlakozz a Hermes Agent Gateway-edhez. Semmi sem megy el, amíg be nem jelentkezel.</string>
@@ -293,6 +316,8 @@
     <string name="signin_with_browser">Bejelentkezés böngészővel</string>
     <string name="signin_waiting_browser">Várakozás a böngészőre…</string>
     <string name="signin_finish_in_browser">Fejezd be a bejelentkezést a megnyílt oldalon. A Kyllene magától visszatér, ha végeztél.</string>
+    <string name="signin_battery_restricted">A Kyllene akkumulátorhasználata Korlátozott, ezért az Android nem engedi, hogy a böngésző visszaadja a bejelentkezést. Engedélyezd a háttérhasználatot, aztán gyere vissza ide.</string>
+    <string name="signin_battery_settings">Akkumulátor-beállítások</string>
     <string name="signin_different_gateway">Másik Gateway használata</string>
     <string name="signin_gateway_chip">Gateway: %1$s</string>
     <string name="signin_or">vagy</string>
@@ -346,7 +371,8 @@
     <string name="check_fix_wait_a_minute">Várj egy percet, és próbáld újra.</string>
     <string name="check_fix_sign_in_or_update">Jelentkezz be újra; ha továbbra sem megy, frissítsd a Hermest.</string>
     <string name="check_fix_update_hermes_try_again">Frissítsd a Hermest, és próbáld újra.</string>
-    <string name="check_fix_update_hermes">Frissítsd a Hermest a szerveren.</string>
+    <string name="hermes_unsupported_version">A Kyllene-nek Hermes Agent 0.22 vagy újabb kell. Futtasd a `hermes update` parancsot.</string>
+    <string name="check_fix_proxy_forwards_ws">Ellenőrizd, hogy a proxy továbbítja-e a /api/ws útvonalat.</string>
     <string name="check_fix_agent_running">Ellenőrizd, hogy az ügynök Gateway-e fut-e a szerveren. Proxy mögött engedélyezd a WebSocket-frissítéseket a /api/ws útvonalon.</string>
     <string name="check_fix_exact_address">Pontosan azt a címet használd, amelyre a vezérlőpult be van állítva, és ellenőrizd, hogy a beágyazott csevegés be van-e kapcsolva.</string>
     <string name="check_fix_access_token_or_proxy">Cloudflare Access mögött adj hozzá szolgáltatási tokent ehhez a Gateway-hez. Ellenkező esetben ellenőrizd, hogy a proxy továbbítja-e a /api/ws útvonalat.</string>

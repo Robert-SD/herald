@@ -1,7 +1,7 @@
 # Kyllene: notes for Claude
 
 Setup, commit style, tests and PR rules are in [CONTRIBUTING.md](CONTRIBUTING.md). This file adds what a reviewer
-should check, so every review (local `/code-review`, a fresh reviewer agent, or one in CI) looks for the same things.
+should check, so every review (local `/code-review` or a fresh reviewer agent) looks for the same things.
 
 ## Review checklist
 
@@ -34,13 +34,15 @@ and issues already in `androidApp/lint-baseline.xml`.
 
 - Rows, pills and the composer still fit at 360 dp wide, and colours and layout work in both themes. See "Try it
   on a device" in CONTRIBUTING.md.
-- Actions on a chat message are inline icons under the reply, or a long-press dropdown on the user's prompt. No
-  bottom sheets and no ⋯ menu buttons.
+- Actions on a chat message: under a bot reply, Copy plus one More (⋯) dropdown that holds the reactions and the
+  reply's commands (`ReplyMoreMenu`); on the user's prompt, a long-press dropdown. No bottom sheets and no other ⋯
+  menu buttons.
 
 ### Tests
 
 - The rules in "Tests" in CONTRIBUTING.md hold. Gateway code is tested with `MockEngine` for REST and `FakeTransport`
-  (as in `ChatSessionTest`) for JSON-RPC, including the fallback for older gateways.
+  (as in `ChatSessionTest`) for JSON-RPC, including any fallback, which is only for versions in the supported window
+  (Hermes Agent v0.22.0 to v0.23.4) and for legacy vs session authority.
 
 ### Public repo
 

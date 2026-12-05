@@ -22,7 +22,7 @@
     <string name="channel_inbox_failed_name">Sikertelen feladatok</string>
     <string name="channel_inbox_failed_description">Egy ütemezett feladat futása sikertelen volt.</string>
     <string name="channel_voice_name">Hangos csevegés</string>
-    <string name="channel_voice_description">Látható, amíg egy hangos csevegés kikapcsolt képernyővel vagy egy másik alkalmazás mellett folytatódik.</string>
+    <string name="channel_voice_description">Addig látszik, amíg egy hangos csevegés vagy egy felolvasott válasz kikapcsolt képernyővel vagy másik alkalmazás mellett is folytatódik.</string>
     <string name="channel_calls_name">Válaszra váró hívások</string>
     <string name="channel_calls_description">Egy jóváhagyás vagy kérdés hívásként csörög (Beállítások → Telefonos eszközök → Hívások).</string>
     <string name="channel_phone_tools_name">Telefonos eszközök</string>
@@ -37,6 +37,13 @@
     <string name="notification_voice_title">Hangos csevegés</string>
     <string name="notification_voice_text">Beszélgetés a Hermesszel</string>
     <string name="notification_voice_end">Befejezés</string>
+    <string name="notification_read_aloud_title">Felolvasás</string>
+    <string name="notification_read_aloud_text">Egy válasz felolvasása</string>
+    <string name="notification_read_aloud_stop">Leállítás</string>
+    <string name="notification_read_aloud_pause">Szünet</string>
+    <string name="notification_read_aloud_resume">Folytatás</string>
+    <string name="notification_sign_in_title">Bejelentkezés befejezése…</string>
+    <string name="notification_sign_in_text">Várakozás, hogy a böngésző visszahozzon</string>
 
     <string name="notification_approve_title">Engedélyezed ezt a parancsot?</string>
     <string name="notification_question_title">Hermesnek kérdése van</string>
@@ -58,7 +65,6 @@
     <string name="notification_deny">Elutasítás</string>
 
     <string name="notification_turn_failed_text">A kör sikertelen volt.</string>
-    <string name="notification_done">Kész.</string>
     <string name="notification_finished">Befejeződött.</string>
     <string name="notification_message_hermes">Üzenet Hermesnek</string>
     <string name="notification_turn_failed">Sikertelen kör</string>
@@ -80,11 +86,11 @@
     <string name="notification_answer_not_connected">Nincs kapcsolat a Gateway-jel. Nyisd meg a Kyllene-t a válaszhoz.</string>
 
     <string name="call_needs_microphone">A Kyllene-nek mikrofon kell a hívásokhoz. A kérdés a csevegésben van.</string>
-    <string name="call_new_session">Új munkamenet</string>
 
     <string name="phone_allow">Engedélyezés</string>
     <string name="phone_deny">Elutasítás</string>
     <string name="phone_question_change">Az ügynök módosítani szeretné a telefonodat</string>
+    <string name="phone_unlock_before_approval">Oldd fel a telefon zárolását a művelet jóváhagyása előtt.</string>
     <string name="phone_list_separator">", "</string>
     <string name="phone_sentence">%1$s.</string>
 
@@ -166,4 +172,11 @@
     <string name="phone_place_not_accepted">nem fogadták el</string>
     <string name="phone_place_no_reach">A Kyllene nem érte el a Gateway-t</string>
     <string name="phone_place_refused">a Gateway elutasította</string>
+    <string name="channel_live_update_name">Élő frissítések</string>
+    <string name="notification_live_idle">Tétlen</string>
+    <string name="notification_live_working">Dolgozik</string>
+    <string name="notification_live_approval">Jóváhagyásra vár</string>
+    <string name="notification_live_waiting">Rád vár</string>
+    <string name="notification_live_open">Megnyitás</string>
+    <string name="notification_live_review">Ellenőrzés a beszélgetésben</string>
 </resources>

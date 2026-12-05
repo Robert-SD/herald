@@ -4,6 +4,10 @@ import dev.hermeskotlin.core.auth.AuthApi
 import dev.hermeskotlin.core.chat.InputRequest
 import dev.hermeskotlin.core.gateway.GatewayUrl
 import dev.hermeskotlin.core.network.ApiResult
+import dev.hermeskotlin.core.network.DeviceNetwork
+import dev.hermeskotlin.core.network.GatewayFailure
+import dev.hermeskotlin.core.network.gatewayFailure
+import dev.hermeskotlin.core.network.httpFailure
 import dev.hermeskotlin.core.rpc.GatewayCloseCodes
 import dev.hermeskotlin.core.rpc.GatewayEvent
 import dev.hermeskotlin.core.rpc.HandshakeRejectedException
@@ -37,16 +41,24 @@ sealed interface ConnectionState {
 
     data class Connecting(val attempt: Int) : ConnectionState
 
-    data class Connected(val client: JsonRpcClient, val ready: JsonObject) : ConnectionState
+    data class Connected(val client: JsonRpcClient, val ready: JsonObject, val gateway: GatewayUrl) : ConnectionState
 
-    /** Lost or failed to connect; retrying at [retryAtMillis] (epoch ms). */
-    data class Reconnecting(val attempt: Int, val retryAtMillis: Long, val reason: String) : ConnectionState
+    /**
+     * Lost or failed to connect; retrying at [retryAtMillis] (epoch ms). [failure] says why, for the words the user
+     * sees; [reason] is the same for logs.
+     */
+    data class Reconnecting(
+        val attempt: Int,
+        val retryAtMillis: Long,
+        val reason: String,
+        val failure: GatewayFailure = GatewayFailure.Other,
+    ) : ConnectionState
 
     /** The dashboard session is gone (refresh failed). The user must sign in again. */
     data object SessionExpired : ConnectionState
 
-    /** Retrying won't help (e.g. 4403 Host/Origin guard). [retry] restarts manually. */
-    data class Failed(val reason: String) : ConnectionState
+    /** Retrying won't help (e.g. 4403 Host/Origin guard). [retry] restarts manually. [failure] says why, as in [Reconnecting]. */
+    data class Failed(val reason: String, val failure: GatewayFailure = GatewayFailure.Other) : ConnectionState
 }
 
 /**
@@ -59,6 +71,7 @@ class GatewayConnection(
     private val scope: CoroutineScope,
     private val clock: () -> Long = { getTimeMillis() },
     private val readyTimeoutMs: Long = 15_000,
+    private val network: DeviceNetwork = DeviceNetwork.Unknown,
 ) {
     private val _state = MutableStateFlow<ConnectionState>(ConnectionState.Idle)
     val state: StateFlow<ConnectionState> = _state.asStateFlow()
@@ -78,6 +91,7 @@ class GatewayConnection(
     private var job: Job? = null
     private var url: GatewayUrl? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
+    private val idle = MutableStateFlow(false)
 
     fun start(gateway: GatewayUrl) {
         if (url == gateway && job?.isActive == true) return
@@ -86,11 +100,19 @@ class GatewayConnection(
         job = scope.launch { loop(gateway) }
     }
 
+    fun isConnectedTo(gatewayUrl: String): Boolean =
+        (state.value as? ConnectionState.Connected)?.gateway?.value == gatewayUrl
+
     fun stop() {
         job?.cancel()
         job = null
         (_state.value as? ConnectionState.Connected)?.client?.let { client -> scope.launch { runCatching { client.close() } } }
         _state.value = ConnectionState.Idle
+    }
+
+    /** Nobody is looking: the socket's heartbeat slows down ([JsonRpcClient.setIdle]), for this socket and the next. */
+    fun setIdle(idle: Boolean) {
+        this.idle.value = idle
     }
 
     /** Skip the current backoff wait, or restart after [ConnectionState.Failed]. */
@@ -112,15 +134,19 @@ class GatewayConnection(
                     _state.value = ConnectionState.SessionExpired
                     return
                 }
-                is ApiResult.Unavailable -> null.also { backoff(attempt, "Can't reach gateway: ${result.message}") }
-                ApiResult.RateLimited -> null.also { backoff(attempt, "Rate limited by gateway") }
-                is ApiResult.Failed -> null.also { backoff(attempt, result.message) }
-                ApiResult.InvalidCredentials -> null.also { backoff(attempt, "Not signed in") }
+                is ApiResult.Unavailable -> null.also { backoff(gateway, attempt, "Can't reach gateway: ${result.message}", result.failure) }
+                ApiResult.RateLimited -> null.also { backoff(gateway, attempt, "Rate limited by gateway", GatewayFailure.Other) }
+                // Status 0: a reply that wasn't a ticket (a captive portal, or another server on the port).
+                is ApiResult.Failed -> null.also {
+                    val failure = result.failure ?: if (result.status == 0) GatewayFailure.UnexpectedReply else httpFailure(result.status)
+                    backoff(gateway, attempt, result.message, failure)
+                }
+                ApiResult.InvalidCredentials -> null.also { backoff(gateway, attempt, "Not signed in", GatewayFailure.SessionExpired) }
             } ?: continue
 
             var connectedAt: Long? = null
             val failure: Exception = try {
-                runSession(openSocket(gateway, ticket)) { connectedAt = clock() }
+                runSession(gateway, openSocket(gateway, ticket)) { connectedAt = clock() }
             } catch (e: TimeoutCancellationException) {
                 // The ready wait gives up as a cancellation; that is a failed attempt, not a cancelled loop.
                 e
@@ -136,11 +162,13 @@ class GatewayConnection(
                 ticketRejections = 0
             }
 
+            val cause = gatewayFailure(failure)
             when {
                 failure is TransportClosedException && failure.code == GatewayCloseCodes.REQUEST_GUARD -> {
                     _state.value = ConnectionState.Failed(
                         "The gateway refused the connection (Host/Origin guard, 4403). " +
                             "Use the exact address the dashboard is configured for.",
+                        cause,
                     )
                     return
                 }
@@ -151,6 +179,7 @@ class GatewayConnection(
                         _state.value = ConnectionState.Failed(
                             "The gateway refused the chat connection (HTTP 403). Check that the address matches " +
                                 "the dashboard's configured host and that embedded chat is enabled.",
+                            cause,
                         )
                         return
                     }
@@ -160,11 +189,12 @@ class GatewayConnection(
                     _state.value = ConnectionState.Failed(
                         "The chat connection was sent to a login page (HTTP ${failure.status}). Behind Cloudflare " +
                             "Access, add a service token for this gateway; otherwise check that the proxy forwards /api/ws.",
+                        cause,
                     )
                     return
                 }
                 failure is HandshakeRejectedException && failure.status == 404 -> {
-                    _state.value = ConnectionState.Failed("This dashboard has no chat endpoint (/api/ws). Update Hermes.")
+                    _state.value = ConnectionState.Failed("This dashboard has no chat endpoint (/api/ws). Check that the proxy forwards /api/ws.", cause)
                     return
                 }
                 failure is TransportClosedException && failure.code == GatewayCloseCodes.TICKET_REJECTED -> {
@@ -174,10 +204,10 @@ class GatewayConnection(
                         return
                     }
                 }
-                failure is HeartbeatTimeoutException -> backoff(maxOf(attempt, 1), "Gateway stopped responding")
-                failure is TimeoutCancellationException -> backoff(maxOf(attempt, 1), "Gateway never said it was ready")
-                failure is TransportClosedException -> backoff(maxOf(attempt, 1), failure.reason ?: "Connection lost")
-                else -> backoff(maxOf(attempt, 1), failure.message ?: "Connection failed")
+                failure is HeartbeatTimeoutException -> backoff(gateway, maxOf(attempt, 1), "Gateway stopped responding", cause)
+                failure is TimeoutCancellationException -> backoff(gateway, maxOf(attempt, 1), "Gateway never said it was ready", cause)
+                failure is TransportClosedException -> backoff(gateway, maxOf(attempt, 1), failure.reason ?: "Connection lost", cause)
+                else -> backoff(gateway, maxOf(attempt, 1), failure.message ?: "Connection failed", cause)
             }
         }
     }
@@ -186,8 +216,10 @@ class GatewayConnection(
      * Waits for `gateway.ready`, publishes [ConnectionState.Connected], then pumps until the socket
      * dies. Never returns normally.
      */
-    private suspend fun runSession(transport: RpcTransport, onConnected: () -> Unit): Nothing = coroutineScope {
+    private suspend fun runSession(gateway: GatewayUrl, transport: RpcTransport, onConnected: () -> Unit): Nothing = coroutineScope {
         val client = JsonRpcClient(transport, answers = InputRequest.METHODS::contains)
+        // Followed for the socket's whole life, the wait for gateway.ready included: a change made then isn't lost.
+        launch { idle.collect { client.setIdle(it) } }
         val pump = async { client.run() }
         val ready = try {
             withTimeout(readyTimeoutMs) { client.ready.await() }
@@ -197,13 +229,18 @@ class GatewayConnection(
             throw e
         }
         onConnected()
-        _state.value = ConnectionState.Connected(client, ready)
+        _state.value = ConnectionState.Connected(client, ready, gateway)
         pump.await()
     }
 
-    private suspend fun backoff(attempt: Int, reason: String) {
+    private suspend fun backoff(gateway: GatewayUrl, attempt: Int, reason: String, failure: GatewayFailure) {
         val delayMs = BACKOFF_MS[(attempt - 1).coerceIn(0, BACKOFF_MS.lastIndex)]
-        _state.value = ConnectionState.Reconnecting(attempt, clock() + delayMs, reason)
+        // Nothing answered, and the device has no network: no remote address would have, whatever the socket said.
+        // Loopback addresses stay reachable without an external network, so their own error stands.
+        val cause = if (failure is GatewayFailure.Unreachable && !gateway.isLoopback && !network.online()) {
+            GatewayFailure.Unreachable(GatewayFailure.Unreachable.Kind.Offline)
+        } else failure
+        _state.value = ConnectionState.Reconnecting(attempt, clock() + delayMs, reason, cause)
         withTimeoutOrNull(delayMs) { wake.receive() }
     }
 

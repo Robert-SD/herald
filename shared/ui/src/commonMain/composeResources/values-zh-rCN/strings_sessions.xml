@@ -45,6 +45,7 @@
     <string name="sessions_filter_needs_you">待你处理</string>
     <string name="sessions_section_threads">话题</string>
     <string name="sessions_section_pinned">已置顶</string>
+    <string name="sessions_section_recent">最近</string>
     <string name="sessions_show_threads">显示话题</string>
     <string name="sessions_hide_threads">隐藏话题</string>
     <string name="sessions_show_pinned">显示置顶对话</string>
@@ -100,6 +101,8 @@
     <!-- A chat's actions -->
     <string name="sessions_pin">置顶</string>
     <string name="sessions_unpin">取消置顶</string>
+    <string name="sessions_mark_read">标为已读</string>
+    <string name="sessions_mark_unread">标为未读</string>
     <string name="sessions_archive">归档</string>
     <string name="sessions_unarchive">取消归档</string>
     <string name="sessions_archived">已归档</string>
@@ -146,6 +149,10 @@
     <string name="sessions_new_project">新项目</string>
     <string name="sessions_project_options">%1$s 的选项</string>
     <string name="sessions_choose_project">选择项目</string>
+    <string name="sessions_move_to_project">移到项目</string>
+    <string name="sessions_move_running">该对话正在运行。结束后再移动。</string>
+    <string name="sessions_move_failed">无法移动该对话。</string>
+    <string name="sessions_move_no_targets">没有其他项目带有文件夹。</string>
     <string name="sessions_delete_project">删除项目</string>
     <string name="sessions_save_as_project">保存为项目</string>
     <string name="sessions_choose_folder">选择文件夹</string>
@@ -168,7 +175,6 @@
     <string name="sessions_delete_project_detail">“%1$s”将从网关中删除。它的对话会保留，并重新按文件夹分组。</string>
     <string name="sessions_not_connected">未连接。</string>
     <string name="sessions_cant_make_folders">此版本无法创建文件夹。</string>
-    <string name="sessions_gateway_cant_change_projects">此网关无法更改项目。</string>
     <string name="sessions_project_change_failed">无法更改项目。</string>
 
     <!-- Account and profiles -->
@@ -291,6 +297,11 @@
     <string name="sessions_preset_mondays">每周一 9:00</string>
     <string name="sessions_preset_once">一次，1 小时后</string>
     <string name="sessions_routine_name_example">早间简报</string>
+    <string name="sessions_job_model">模型</string>
+    <string name="sessions_job_model_default">配置的默认模型</string>
+    <string name="sessions_job_model_clear">使用配置的默认模型</string>
+    <string name="sessions_job_model_hint">除非你为此任务选择模型，否则运行时使用配置的默认模型。</string>
+    <string name="sessions_job_model_note">只有此任务的运行会使用它，配置的默认模型保持不变。</string>
     <string name="sessions_deliver_to">发送到</string>
     <string name="sessions_deliver_no_home">%1$s 在网关上没有设置主频道，运行结果将无处可发。</string>
     <string name="sessions_deliver_bot_chat_detail">每次运行的结果会作为一条消息发到%1$s，由它阅读并回复，因此每次运行会多花它一个回合。</string>
@@ -456,4 +467,44 @@
     <string name="sessions_config_refresh_failed">无法刷新</string>
     <string name="sessions_config_save_failed">无法保存 %1$s</string>
     <string name="sessions_config_yaml_saved">已保存 config.yaml</string>
+
+    <!-- Sidebar redesign: Hub, date groups, and multi-select -->
+    <string name="sessions_tab_hub">中心</string>
+    <string name="sessions_hub_activity">动态</string>
+    <string name="sessions_hub_agent">智能体</string>
+    <string name="sessions_hub_inbox_detail">定时任务报告</string>
+    <string name="sessions_hub_scheduled_detail">自动运行与例行任务</string>
+    <string name="sessions_hub_archived_detail">已隐藏但可继续的对话</string>
+    <string name="sessions_hub_capabilities_detail">技能、工具集与 MCP 服务器</string>
+    <string name="sessions_hub_plugins_detail">网关扩展与页面</string>
+    <string name="sessions_hub_insights_detail">用量、费用与常用工具</string>
+    <string name="sessions_hub_config_detail">Hermes 设置与 config.yaml</string>
+    <string name="sessions_group_today">今天</string>
+    <string name="sessions_group_yesterday">昨天</string>
+    <string name="sessions_group_previous_week">过去 7 天</string>
+    <string name="sessions_group_older">更早</string>
+    <string name="sessions_select">选择</string>
+    <string name="sessions_select_chat">选择 %1$s</string>
+    <string name="sessions_select_chats">选择对话</string>
+    <string name="sessions_select_all">全选</string>
+    <string name="sessions_deselect_all">清除</string>
+    <string name="sessions_cancel_selection">取消选择</string>
+    <plurals name="sessions_selected_count">
+        <item quantity="one">已选 %1$d 项</item>
+        <item quantity="other">已选 %1$d 项</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_title">
+        <item quantity="one">删除 %1$d 个对话？</item>
+        <item quantity="other">删除 %1$d 个对话？</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_detail">
+        <item quantity="one">此对话及其消息将从网关移除，此操作无法撤销。</item>
+        <item quantity="other">这 %1$d 个对话及其消息将从网关移除，此操作无法撤销。</item>
+    </plurals>
+    <plurals name="sessions_undo_many_toast">
+        <item quantity="one">%1$s %2$d 个对话</item>
+        <item quantity="other">%1$s %2$d 个对话</item>
+    </plurals>
+    <string name="sessions_row_selected">已选中</string>
+    <string name="sessions_row_not_selected">未选中</string>
 </resources>

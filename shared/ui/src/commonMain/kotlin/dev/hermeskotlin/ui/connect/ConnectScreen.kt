@@ -1,5 +1,12 @@
 package dev.hermeskotlin.ui.connect
 
+import dev.hermeskotlin.core.push.PushSetup
+import org.koin.compose.koinInject
+import androidx.compose.foundation.layout.fillMaxSize
+import com.composables.icons.lucide.Download
+import dev.hermeskotlin.ui.backup.BackupPages
+import dev.hermeskotlin.ui.backup.BackupViewModel
+import dev.hermeskotlin.ui.backup.rememberBackupFilePicker
 import dev.hermeskotlin.designsystem.components.handCursor
 
 import androidx.compose.foundation.background
@@ -93,6 +100,7 @@ import dev.hermeskotlin.designsystem.text
 import dev.hermeskotlin.designsystem.textMuted
 import dev.hermeskotlin.designsystem.textSecondary
 import dev.hermeskotlin.designsystem.textTertiary
+import dev.hermeskotlin.designsystem.warning
 import dev.hermeskotlin.designsystem.typography
 import dev.hermeskotlin.ui.components.ScreenHeader
 import dev.hermeskotlin.ui.components.ScreenScaffold
@@ -109,7 +117,10 @@ fun ConnectScreen(
     onContinue: (SavedGateway) -> Unit,
     /** Back to the gateway in use, when one is saved (adding another). */
     onCancel: (() -> Unit)? = null,
+    /** A backup was restored here: its gateways are saved now, signed out. */
+    onBackupRestored: () -> Unit = {},
     viewModel: ConnectViewModel = koinViewModel(),
+    backup: BackupViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val accessSaved by viewModel.accessSaved.collectAsStateWithLifecycle()
@@ -119,6 +130,11 @@ fun ConnectScreen(
         snapshotFlow { viewModel.url.text.toString() }.drop(1).collect { viewModel.onUrlEdited() }
     }
 
+    // No gateway is in use here, so a backup page left open for one closes.
+    LaunchedEffect(backup) { backup.bind(null) }
+    val importBackup = rememberBackupFilePicker(onPicked = backup::openFile, onError = backup::openFailed)
+
+    Box(Modifier.fillMaxSize()) {
     ConnectView(
         url = viewModel.url,
         state = state,
@@ -131,7 +147,11 @@ fun ConnectScreen(
         onTest = viewModel::testConnection,
         onContinue = { onContinue(SavedGateway(it.url.value, provider = PASSWORD_PROVIDER, clientCertAlias = certAlias)) },
         onCancel = onCancel,
+        // A fresh install can't open Settings yet, so its Import is here; adding a gateway, Settings has it.
+        onImportBackup = importBackup.takeIf { onCancel == null },
     )
+    BackupPages(backup, pushAvailable = koinInject<PushSetup>().available, onRestored = onBackupRestored)
+    }
 }
 
 /** The Cloudflare Access service token fields, and whether one is saved for this address already. */
@@ -162,6 +182,8 @@ internal fun ConnectView(
     onTest: () -> Unit,
     onContinue: (ProbeResult.Reachable) -> Unit,
     onCancel: (() -> Unit)?,
+    /** Restores settings and gateways from a backup file; null where Settings offers it. */
+    onImportBackup: (() -> Unit)? = null,
 ) {
     val result = state.result
     val parsed = GatewayUrl.parseOrNull(url.text.toString())
@@ -259,6 +281,16 @@ internal fun ConnectView(
                 onClick = { onContinue(result as ProbeResult.Reachable) },
                 trailingIcon = Lucide.ArrowRight,
                 size = ButtonSize.Large,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        if (onImportBackup != null) {
+            Button(
+                text = stringResource(Res.string.connect_import_backup),
+                onClick = onImportBackup,
+                variant = ButtonVariant.Secondary,
+                leadingIcon = Lucide.Download,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -440,6 +472,10 @@ private fun ResultCard(result: ProbeResult.Reachable) {
                         style = Theme[typography][bodySmall].copy(fontSize = 15.sp, fontWeight = FontWeight.Medium),
                         color = Theme[colors][text],
                     )
+                    // An older Hermes still connects, but parts of the app won't work on it.
+                    if (result.unsupportedVersion) {
+                        Text(stringResource(Res.string.hermes_unsupported_version), style = Theme[typography][bodySmall].copy(fontSize = 12.5.sp), color = Theme[colors][warning])
+                    }
                     if (signInReady) {
                         Text(stringResource(Res.string.connect_tested_next), style = Theme[typography][bodySmall].copy(fontSize = 12.5.sp), color = Theme[colors][textTertiary])
                     }

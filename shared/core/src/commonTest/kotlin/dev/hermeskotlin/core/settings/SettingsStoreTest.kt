@@ -15,6 +15,21 @@ import kotlin.test.assertTrue
 
 class SettingsStoreTest {
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun phoneToolPermissionOverridesSurviveReloadWithoutEnablingTools() = runTest {
+        val disk = InMemoryKeyValueStore()
+        val settings = SettingsStore(disk, backgroundScope)
+        settings.settings.filterNotNull().first()
+        val overrides = mapOf("phone_battery" to true, "phone_sound" to false)
+        settings.update { it.copy(phoneToolsAsk = overrides) }
+        advanceUntilIdle()
+        val restored = SettingsStore(disk, backgroundScope).settings.filterNotNull().first()
+        assertEquals(overrides, restored.phoneToolsAsk)
+        assertEquals(false, restored.phoneTools)
+        assertEquals(emptyList(), restored.phoneToolsOn)
+    }
+
     @Test
     fun callTargetsSurviveLoadingAndSavingAlongsideOtherPreferences() = runTest {
         val disk = InMemoryKeyValueStore()
@@ -64,6 +79,21 @@ class SettingsStoreTest {
         assertEquals(ThemeMode.Dark, restored.theme)
         assertEquals(true, restored.pureBlack)
         assertEquals(TextSize.Large, restored.textSize)
+    }
+
+    @Test
+    fun opaqueComposerDefaultsOffForExistingSettingsAndPersistsWhenEnabled() = runTest {
+        val disk = InMemoryKeyValueStore()
+        disk.put("settings.v1", """{"theme":"Dark"}""")
+        val settings = SettingsStore(disk, backgroundScope)
+        assertFalse(settings.settings.filterNotNull().first().opaqueComposer)
+
+        settings.update { it.copy(opaqueComposer = true) }
+        advanceUntilIdle()
+
+        val saved = SettingsStore(disk, backgroundScope).settings.filterNotNull().first()
+        assertTrue(saved.opaqueComposer)
+        assertEquals(ThemeMode.Dark, saved.theme)
     }
 
     @Test

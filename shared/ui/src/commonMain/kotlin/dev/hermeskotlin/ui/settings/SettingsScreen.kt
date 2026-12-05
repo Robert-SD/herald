@@ -71,6 +71,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
@@ -114,13 +115,19 @@ import com.composables.icons.lucide.Brain
 import com.composables.icons.lucide.Cat
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Clock
+import com.composables.icons.lucide.ExternalLink
 import com.composables.icons.lucide.Gauge
 import com.composables.icons.lucide.Globe
 import com.composables.icons.lucide.Image
+import com.composables.icons.lucide.CloudDownload
+import com.composables.icons.lucide.CloudUpload
 import com.composables.icons.lucide.Download
+import com.composables.icons.lucide.Undo2
+import com.composables.icons.lucide.Upload
 import com.composables.icons.lucide.LayoutGrid
 import com.composables.icons.lucide.Languages
 import androidx.compose.runtime.saveable.rememberSaveable
+import dev.hermeskotlin.ui.gateways.savedLabel
 import dev.hermeskotlin.ui.LanguagePageReturn
 import dev.hermeskotlin.ui.rememberLanguageChoice
 import com.composables.icons.lucide.Lightbulb
@@ -145,7 +152,9 @@ import com.composeunstyled.Text
 import com.composeunstyled.UnstyledIcon
 import com.composeunstyled.theme.Theme
 import dev.hermeskotlin.designsystem.rememberHoverIndication
+import dev.hermeskotlin.core.gateway.HermesVersion
 import dev.hermeskotlin.core.gateway.SavedGateway
+import dev.hermeskotlin.core.backup.TurnBackOn
 import dev.hermeskotlin.core.bots.Bot
 import dev.hermeskotlin.core.phone.enabledPhoneTools
 import dev.hermeskotlin.core.plugins.NextPromptApi
@@ -172,6 +181,7 @@ import dev.hermeskotlin.designsystem.components.VerticalScrollbar
 import androidx.compose.foundation.layout.fillMaxHeight
 import dev.hermeskotlin.designsystem.components.ButtonSize
 import dev.hermeskotlin.designsystem.components.ButtonVariant
+import dev.hermeskotlin.designsystem.components.Dialog
 import dev.hermeskotlin.designsystem.components.MinTouchTarget
 import dev.hermeskotlin.designsystem.components.SegmentedControl
 import dev.hermeskotlin.designsystem.components.Spinner
@@ -194,8 +204,15 @@ import dev.hermeskotlin.designsystem.text
 import dev.hermeskotlin.designsystem.textMuted
 import dev.hermeskotlin.designsystem.textSecondary
 import dev.hermeskotlin.designsystem.textTertiary
+import dev.hermeskotlin.designsystem.warning
 import dev.hermeskotlin.designsystem.title
 import dev.hermeskotlin.designsystem.typography
+import dev.hermeskotlin.ui.backup.BackupPages
+import dev.hermeskotlin.ui.backup.BackupStep
+import dev.hermeskotlin.ui.backup.BackupTarget
+import dev.hermeskotlin.ui.backup.BackupViewModel
+import dev.hermeskotlin.ui.backup.rememberBackupFilePicker
+import dev.hermeskotlin.ui.backup.turnedBackOn
 import dev.hermeskotlin.ui.bots.BotFaces
 import dev.hermeskotlin.ui.bots.BotAvatar
 import dev.hermeskotlin.ui.LocalAppVersion
@@ -224,6 +241,11 @@ import dev.hermeskotlin.ui.SidebarPage
 import dev.hermeskotlin.core.bots.SidebarMode
 import com.composables.icons.lucide.LayoutList
 import dev.hermeskotlin.ui.update.UpdateBanner
+import dev.hermeskotlin.core.phone.PhoneTool
+import dev.hermeskotlin.core.phone.PhoneToolsBridge
+import dev.hermeskotlin.core.phone.PhoneToolsStatus.State
+import dev.hermeskotlin.ui.chat.agentScreenRendererAvailable
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
 import androidx.compose.foundation.text.KeyboardOptions
@@ -250,6 +272,7 @@ fun SettingsScreen(
     /** The profile the chats use, where Suggested replies looks for its plugin; null: the launch profile. */
     profile: String? = null,
     viewModel: SettingsViewModel = koinViewModel(),
+    backup: BackupViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val info by viewModel.gateway.collectAsStateWithLifecycle()
@@ -274,26 +297,36 @@ fun SettingsScreen(
     // Saveable, and open again after a pick redraws the screens, so a new language shows on the page it was picked on.
     var languageOpen by rememberSaveable { mutableStateOf(LanguagePageReturn.take()) }
     var connectedDevicesOpen by remember { mutableStateOf(false) }
+    var creditsOpen by remember { mutableStateOf(false) }
     // Read again when the App icon page closes, so its row names the icon just applied.
     val appIcons = key(appIconOpen) { rememberAppIcons() }
     val language = rememberLanguageChoice()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     LaunchedEffect(gateway, profile) { viewModel.bind(gateway, profile) }
-    PlatformBackHandler(enabled = !checkOpen && !phoneToolsOpen && !appIconOpen && !startInstructionOpen && !callTargetOpen && !languageOpen && !connectedDevicesOpen && !sidebarPagesOpen, onBack = onBack)
+    // A backup page left open for another gateway closes: its list and its upload were that gateway's.
+    LaunchedEffect(gateway.url) { backup.bind(gateway.gatewayUrl) }
+    val backupStep by backup.step.collectAsStateWithLifecycle()
+    val backupOpen = backupStep != BackupStep.Closed
+    val canUndoRestore by backup.canUndo.collectAsStateWithLifecycle()
+    val importBackup = rememberBackupFilePicker(onPicked = backup::openFile, onError = backup::openFailed)
+    // Notifications anywhere asked for from a restore's summary: the same question its switch asks.
+    var pushAsked by remember { mutableStateOf(false) }
+    PlatformBackHandler(enabled = !checkOpen && !phoneToolsOpen && !appIconOpen && !startInstructionOpen && !callTargetOpen && !languageOpen && !connectedDevicesOpen && !sidebarPagesOpen && !creditsOpen && !backupOpen, onBack = onBack)
     // A page opened over Settings takes the keyboard from the search, so nothing typed there lands in a hidden query.
     val focus = LocalFocusManager.current
-    val pageOver = phoneToolsOpen || appIconOpen || startInstructionOpen || callTargetOpen || languageOpen || connectedDevicesOpen || sidebarPagesOpen
+    val pageOver = phoneToolsOpen || appIconOpen || startInstructionOpen || callTargetOpen || languageOpen || connectedDevicesOpen || sidebarPagesOpen || creditsOpen || backupOpen
     LaunchedEffect(pageOver) { if (pageOver) focus.clearFocus() }
     // The desktop lists the sections beside the page; they say here where they start.
     val anchors = remember { mutableStateMapOf<String, Int>() }
     CompositionLocalProvider(LocalSectionAnchors provides anchors.takeIf { isDesktop }) { SettingsView(
         settings, info, gateway.url, viewModel::update, onBack, onSignOut, onOpenGateways,
-        gatewayName = gateway.label,
+        gatewayName = gateway.savedLabel(),
         onCheckConnection = {
             checkOpen = true
             viewModel.runConnectionCheck()
         },
         push = push,
+        pushAvailable = viewModel.pushAvailable,
         pushTest = pushTest,
         onPushAnywhere = viewModel::setPushAnywhere,
         onPushTest = viewModel::sendPushTest,
@@ -307,6 +340,9 @@ fun SettingsScreen(
             viewModel.removeWallpaper()
         },
         onOpenPhoneTools = { phoneToolsOpen = true },
+        desktopAgentCards = {
+            if (agentScreenRendererAvailable()) DesktopAgentCardsSetting(settings, viewModel::update)
+        },
         botFaces = botFaces,
         onChooseCallTarget = { callTargetOpen = true },
         appIcon = appIcons.current,
@@ -316,15 +352,23 @@ fun SettingsScreen(
         onOpenStartInstruction = { startInstructionOpen = true },
         onOpenConnectedDevices = { connectedDevicesOpen = true },
         onOpenSidebarPages = { sidebarPagesOpen = true },
+        onOpenCredits = { creditsOpen = true },
         suggestions = suggestions,
         onInstallSuggestions = viewModel::installSuggestions,
         onCheckSuggestions = viewModel::checkSuggestions,
+        backup = BackupRows(
+            canUndo = canUndoRestore,
+            onExport = { backup.openExport(BackupTarget.File) },
+            onImport = importBackup,
+            onBackUpToGateway = { backup.openExport(BackupTarget.Gateway) },
+            onRestoreFromGateway = backup::openGatewayList,
+            onUndo = backup::undoLast,
+        ),
     ) }
     if (callTargetOpen) CallTargetPicker(gateway, viewModel, botFaces, onDismiss = { callTargetOpen = false }) { target ->
         viewModel.update { it.copy(callTargets = it.callTargets + (gateway.url to target)) }
         callTargetOpen = false
     }
-    if (phoneToolsOpen) PhoneToolsScreen(onBack = { phoneToolsOpen = false })
     if (startInstructionOpen) {
         StartInstructionScreen(
             text = settings.startInstruction,
@@ -338,6 +382,32 @@ fun SettingsScreen(
     if (appIconOpen) AppIconScreen(onBack = { appIconOpen = false })
     if (sidebarPagesOpen) SidebarPagesScreen(settings, viewModel::update, onBack = { sidebarPagesOpen = false })
     if (languageOpen) LanguageScreen(onBack = { languageOpen = false })
+    if (creditsOpen) CreditsScreen(onBack = { creditsOpen = false })
+    BackupPages(
+        backup,
+        gatewayName = gateway.savedLabel(),
+        pushAvailable = viewModel.pushAvailable,
+        // The summary stays open under each of these, so what's left on its list is still there afterwards.
+        onTurnBackOn = { item ->
+            when (item) {
+                TurnBackOn.PhoneTools -> phoneToolsOpen = true
+                TurnBackOn.PushAnywhere -> pushAsked = true
+                TurnBackOn.LiveUpdates -> viewModel.update { it.copy(liveUpdates = true) }
+            }
+        },
+        turnedOn = turnedBackOn(settings),
+    )
+    // After the backup pages, so that opened from a restore's summary it's drawn over it, and Back returns there.
+    if (phoneToolsOpen) PhoneToolsScreen(onBack = { phoneToolsOpen = false })
+    PluginInstallDialog(
+        visible = pushAsked,
+        feature = stringResource(Res.string.settings_notifications_anywhere),
+        what = stringResource(if (isDesktop) Res.string.plugin_notifications_what_desktop else Res.string.plugin_notifications_what),
+        onDismiss = { pushAsked = false },
+    ) {
+        pushAsked = false
+        viewModel.setPushAnywhere(true)
+    }
     ConnectionCheckSheet(
         visible = checkOpen,
         results = check.results,
@@ -390,6 +460,47 @@ private fun InversePillButton(text: String, icon: ImageVector, onClick: () -> Un
     }
 }
 
+@Composable
+private fun DesktopAgentCardsSetting(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettings) -> Unit) {
+    val bridge = koinInject<PhoneToolsBridge>()
+    val status by bridge.status.collectAsStateWithLifecycle()
+    val id = PhoneTool.ShowUi.id
+    val enabled = settings.phoneTools && id in settings.phoneToolsOn
+    val title = stringResource(Res.string.phone_tool_show_ui)
+    val detail = stringResource(Res.string.phone_tool_show_ui_detail)
+    var installAsked by remember { mutableStateOf(false) }
+    PluginInstallDialog(installAsked, title, detail, onDismiss = { installAsked = false }) {
+        installAsked = false
+        bridge.setUp()
+    }
+    SwitchRow(
+        title = title,
+        detail = when (status.state) {
+            State.NotInstalled -> stringResource(Res.string.phone_status_not_installed)
+            State.Outdated -> stringResource(Res.string.phone_status_too_old)
+            State.Offline -> stringResource(Res.string.phone_status_offline)
+            State.Working -> stringResource(Res.string.phone_status_working)
+            State.Failed -> status.detail ?: stringResource(Res.string.phone_status_refused)
+            else -> detail
+        },
+        checked = enabled,
+        onCheckedChange = { on ->
+            onUpdate {
+                it.copy(
+                    phoneTools = on || it.phoneTools,
+                    phoneToolsOn = if (on) (it.phoneToolsOn + id).distinct() else it.phoneToolsOn - id,
+                )
+            }
+        },
+        icon = Lucide.AppWindow,
+    )
+    if (enabled && status.state == State.NotInstalled) {
+        ActionRow(stringResource(Res.string.phone_set_up), Lucide.AppWindow) { installAsked = true }
+    }
+    if (enabled) status.update?.let { PluginUpdateRow(it, bridge::updatePlugin) }
+    Divider()
+}
+
 /** The settings page itself, stateless so previews can draw it. */
 @Composable
 internal fun SettingsView(
@@ -404,6 +515,7 @@ internal fun SettingsView(
     gatewayName: String = gatewayUrl.substringAfter("://").trimEnd('/'),
     onCheckConnection: () -> Unit = {},
     push: PushStatus = PushStatus(),
+    pushAvailable: Boolean = !isDesktop,
     pushTest: Boolean? = null,
     onPushAnywhere: (Boolean) -> Unit = {},
     onPushTest: () -> Unit = {},
@@ -415,6 +527,7 @@ internal fun SettingsView(
     onChooseWallpaper: () -> Unit = {},
     onRemoveWallpaper: () -> Unit = {},
     onOpenPhoneTools: () -> Unit = {},
+    desktopAgentCards: @Composable () -> Unit = {},
     botFaces: BotFaces = BotFaces(),
     onChooseCallTarget: () -> Unit = {},
     appIcon: AppIcon = AppIcon.Blue,
@@ -425,10 +538,12 @@ internal fun SettingsView(
     onOpenStartInstruction: () -> Unit = {},
     onOpenConnectedDevices: () -> Unit = {},
     onOpenSidebarPages: () -> Unit = {},
+    onOpenCredits: () -> Unit = {},
     /** Where the Next Prompt plugin behind Suggested replies stands on the gateway. */
     suggestions: SuggestionsPlugin = SuggestionsPlugin.Checking,
     onInstallSuggestions: () -> Unit = {},
     onCheckSuggestions: () -> Unit = {},
+    backup: BackupRows = BackupRows(),
 ) {
     Box(
         Modifier
@@ -556,13 +671,15 @@ internal fun SettingsView(
                             )
                         }
                     }
-                    Divider()
-                    SwitchRow(
-                        title = stringResource(Res.string.settings_projects_as_list),
-                        detail = stringResource(Res.string.settings_projects_as_list_detail),
-                        checked = settings.projectsAsDropdown,
-                        onCheckedChange = { on -> onUpdate { it.copy(projectsAsDropdown = on) } },
-                    )
+                    if (isDesktop) {
+                        Divider()
+                        SwitchRow(
+                            title = stringResource(Res.string.settings_projects_as_list),
+                            detail = stringResource(Res.string.settings_projects_as_list_detail),
+                            checked = settings.projectsAsDropdown,
+                            onCheckedChange = { on -> onUpdate { it.copy(projectsAsDropdown = on) } },
+                        )
+                    }
                     Divider()
                     SwitchRow(
                         title = stringResource(Res.string.settings_sidebar_switch),
@@ -588,9 +705,18 @@ internal fun SettingsView(
                     Divider()
                     NavRow(
                         title = stringResource(Res.string.settings_sidebar_pages),
-                        detail = sidebarPagesSummary(settings),
+                        detail = sidebarPagesSummary(settings, pushAvailable),
                         icon = Lucide.LayoutList,
                         onClick = onOpenSidebarPages,
+                    )
+                }
+
+                Section(stringResource(Res.string.settings_section_accessibility)) {
+                    SwitchRow(
+                        title = stringResource(Res.string.settings_opaque_composer),
+                        detail = stringResource(Res.string.settings_opaque_composer_detail),
+                        checked = settings.opaqueComposer,
+                        onCheckedChange = { on -> onUpdate { it.copy(opaqueComposer = on) } },
                     )
                 }
 
@@ -685,6 +811,16 @@ internal fun SettingsView(
                         onCheckedChange = { on -> onUpdate { it.copy(showLinkPreviews = on) } },
                         icon = Lucide.Globe,
                     )
+                    if (!isDesktop) {
+                        Divider()
+                        SwitchRow(
+                            title = stringResource(Res.string.settings_open_web_links_in_browser),
+                            detail = stringResource(Res.string.settings_open_web_links_in_browser_detail),
+                            checked = settings.openWebLinksInBrowser,
+                            onCheckedChange = { on -> onUpdate { it.copy(openWebLinksInBrowser = on) } },
+                            icon = Lucide.ExternalLink,
+                        )
+                    }
                     Divider()
                     SwitchRow(
                         title = stringResource(Res.string.settings_suggested_replies),
@@ -753,6 +889,7 @@ internal fun SettingsView(
                 }
 
                 if (isDesktop) Section(stringResource(Res.string.settings_section_desktop)) {
+                    desktopAgentCards()
                     SwitchRow(
                         title = stringResource(Res.string.settings_keep_running),
                         detail = stringResource(Res.string.settings_keep_running_detail),
@@ -800,7 +937,7 @@ internal fun SettingsView(
                     PluginInstallDialog(
                         visible = installAsked,
                         feature = stringResource(Res.string.settings_notifications_anywhere),
-                        what = stringResource(Res.string.plugin_notifications_what),
+                        what = stringResource(if (isDesktop) Res.string.plugin_notifications_what_desktop else Res.string.plugin_notifications_what),
                         onDismiss = { installAsked = false },
                     ) {
                         installAsked = false
@@ -822,6 +959,16 @@ internal fun SettingsView(
                         icon = Lucide.MessageCircle,
                     )
                     Divider()
+                    if (!isDesktop) {
+                        SwitchRow(
+                            title = stringResource(Res.string.settings_live_updates),
+                            detail = stringResource(Res.string.settings_live_updates_detail),
+                            checked = settings.liveUpdates,
+                            onCheckedChange = { on -> onUpdate { it.copy(liveUpdates = on) } },
+                            icon = Lucide.BellRing,
+                        )
+                        Divider()
+                    }
                     SwitchRow(
                         title = stringResource(Res.string.settings_notify_other_in_app),
                         detail = stringResource(Res.string.settings_notify_other_in_app_detail),
@@ -862,9 +1009,8 @@ internal fun SettingsView(
                             icon = Lucide.Vibrate,
                         )
                     }
-                    // The phone's push through ntfy; the desktop has no way to receive it yet.
-                    if (!isDesktop) Divider()
-                    if (!isDesktop) SwitchRow(
+                    if (pushAvailable) Divider()
+                    if (pushAvailable) SwitchRow(
                         title = stringResource(Res.string.settings_notifications_anywhere),
                         detail = pushDetail(settings.pushAnywhere, push),
                         checked = settings.pushAnywhere,
@@ -873,11 +1019,11 @@ internal fun SettingsView(
                         icon = Lucide.Globe,
                     )
                     val pushUpdate = push.update
-                    if (settings.pushAnywhere && pushUpdate != null) {
+                    if (pushAvailable && settings.pushAnywhere && pushUpdate != null) {
                         Divider()
                         PluginUpdateRow(pushUpdate, onPushUpdate)
                     }
-                    if (settings.pushAnywhere && push.state == PushStatus.State.On) {
+                    if (pushAvailable && settings.pushAnywhere && push.state == PushStatus.State.On) {
                         Divider()
                         ActionRow(
                             when (pushTest) {
@@ -923,6 +1069,59 @@ internal fun SettingsView(
                     )
                 }
 
+                Section(stringResource(Res.string.settings_section_backup)) {
+                    NavRow(
+                        title = stringResource(Res.string.backup_export_file),
+                        detail = stringResource(Res.string.backup_export_file_detail),
+                        icon = Lucide.Upload,
+                        onClick = backup.onExport,
+                    )
+                    Divider()
+                    NavRow(
+                        title = stringResource(Res.string.backup_import_file),
+                        detail = stringResource(Res.string.backup_import_file_detail),
+                        icon = Lucide.Download,
+                        onClick = backup.onImport,
+                    )
+                    Divider()
+                    NavRow(
+                        title = stringResource(Res.string.backup_to_gateway),
+                        detail = stringResource(Res.string.backup_to_gateway_detail, gatewayName),
+                        icon = Lucide.CloudUpload,
+                        onClick = backup.onBackUpToGateway,
+                    )
+                    Divider()
+                    NavRow(
+                        title = stringResource(Res.string.backup_from_gateway),
+                        detail = stringResource(Res.string.backup_from_gateway_detail, gatewayName),
+                        icon = Lucide.CloudDownload,
+                        onClick = backup.onRestoreFromGateway,
+                    )
+                    // Only while there's a restore to take back: until the next one.
+                    if (backup.canUndo) {
+                        var undoAsked by remember { mutableStateOf(false) }
+                        Divider()
+                        ActionRow(stringResource(Res.string.backup_undo_last), Lucide.Undo2) { undoAsked = true }
+                        Dialog(
+                            visible = undoAsked,
+                            onDismissRequest = { undoAsked = false },
+                            title = stringResource(Res.string.backup_undo_title),
+                            message = stringResource(Res.string.backup_undo_detail),
+                            actions = {
+                                Button(stringResource(Res.string.common_cancel), onClick = { undoAsked = false }, variant = ButtonVariant.Ghost, size = ButtonSize.Small)
+                                Button(
+                                    stringResource(Res.string.sessions_undo),
+                                    onClick = {
+                                        undoAsked = false
+                                        backup.onUndo()
+                                    },
+                                    size = ButtonSize.Small,
+                                )
+                            },
+                        )
+                    }
+                }
+
                 Section(stringResource(Res.string.settings_section_account)) {
                     ActionRow(stringResource(Res.string.common_check_connection), Lucide.Activity, onCheckConnection)
                     Divider()
@@ -932,6 +1131,18 @@ internal fun SettingsView(
                 }
 
                 Section(stringResource(Res.string.settings_section_about)) {
+                    if (isDesktop) {
+                        val description = stringResource(Res.string.desktop_product_description)
+                        if (settingShown(description)) {
+                            Text(
+                                description,
+                                modifier = Modifier.padding(14.dp),
+                                style = Theme[typography][body],
+                                color = Theme[colors][textSecondary],
+                            )
+                            Divider()
+                        }
+                    }
                     InfoRow(stringResource(Res.string.settings_app_version), LocalAppVersion.current ?: stringResource(Res.string.common_unknown))
                     Divider()
                     SwitchRow(
@@ -947,6 +1158,7 @@ internal fun SettingsView(
                         stringResource(Res.string.settings_gateway),
                         info.version?.let { stringResource(Res.string.settings_hermes_version, it) }
                             ?: stringResource(Res.string.common_checking),
+                        alert = if (HermesVersion.isUnsupported(info.version)) stringResource(Res.string.hermes_unsupported_version) else null,
                     )
                     Divider()
                     val uriHandler = LocalUriHandler.current
@@ -957,6 +1169,8 @@ internal fun SettingsView(
                         onClick = { uriHandler.openUri(DISCORD_INVITE) },
                     )
                 }
+
+                SupportSection(onOpenCredits)
             } }
         }
         // On the desktop, the sections listed to the left of the page, where the window has room for them. After the
@@ -981,6 +1195,16 @@ internal fun SettingsView(
         )
     }
 }
+
+/** What Settings › Backup's rows do, and whether there's a restore to take back. */
+internal class BackupRows(
+    val canUndo: Boolean = false,
+    val onExport: () -> Unit = {},
+    val onImport: () -> Unit = {},
+    val onBackUpToGateway: () -> Unit = {},
+    val onRestoreFromGateway: () -> Unit = {},
+    val onUndo: () -> Unit = {},
+)
 
 /** The Kyllene community server; the invite never expires. */
 private const val DISCORD_INVITE = "https://discord.gg/wCtyvQ3KcM"
@@ -1062,7 +1286,7 @@ private fun suggestionsDetail(on: Boolean, plugin: SuggestionsPlugin): String =
 /** What Notifications anywhere does, or where its setup on the gateway stands. */
 @Composable
 private fun pushDetail(on: Boolean, push: PushStatus): String {
-    if (!on) return stringResource(Res.string.settings_notifications_anywhere_detail)
+    if (!on) return stringResource(if (isDesktop) Res.string.settings_notifications_anywhere_desktop_detail else Res.string.settings_notifications_anywhere_detail)
     return when (push.state) {
         PushStatus.State.On -> push.detail ?: stringResource(Res.string.settings_push_on)
         PushStatus.State.Working -> push.detail ?: stringResource(Res.string.settings_push_working)
@@ -1331,20 +1555,21 @@ private fun Field(title: String, detail: String? = null, control: @Composable ()
 
 /** A setting that's on or off: the whole row toggles. An [icon] sits on a small tile before the title. */
 @Composable
-internal fun SwitchRow(title: String, detail: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, icon: ImageVector? = null) {
+internal fun SwitchRow(title: String, detail: String?, checked: Boolean, onCheckedChange: (Boolean) -> Unit, icon: ImageVector? = null, enabled: Boolean = true, titleColor: Color? = null) {
     if (!settingShown(title, detail)) return
     Row(
         Modifier
             .fillMaxWidth()
             .handCursor()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .alpha(if (enabled) 1f else 0.45f)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
             .padding(horizontal = 14.dp, vertical = 13.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) IconTile(icon)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(title, style = Theme[typography][body], color = Theme[colors][text])
+            Text(title, style = Theme[typography][body], color = titleColor ?: Theme[colors][text])
             if (detail != null) Text(detail, style = Theme[typography][bodySmall], color = Theme[colors][textTertiary])
         }
         Switch(checked)
@@ -1595,13 +1820,15 @@ private fun accentName(palette: AccentPalette): String {
 }
 
 
+/** A setting that only shows a [value]; [alert], when set, says under it what needs doing. */
 @Composable
-internal fun InfoRow(title: String, value: String) {
+internal fun InfoRow(title: String, value: String, alert: String? = null) {
     if (!settingShown(title, value)) return
     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(title, style = Theme[typography][body], color = Theme[colors][text])
         // A desktop's mouse can select and copy it (a version, an address), as a desktop's About panel allows.
         CopyableOnDesktop { Text(value, style = Theme[typography][bodySmall], color = Theme[colors][textTertiary], maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        if (alert != null) CopyableOnDesktop { Text(alert, style = Theme[typography][bodySmall], color = Theme[colors][warning]) }
     }
 }
 

@@ -56,10 +56,11 @@
     </plurals>
     <string name="chat_table_more">更多内容在完整文件中</string>
     <string name="chat_file_open_failed">无法打开 %1$s</string>
+    <string name="chat_file_open_timed_out">打开 %1$s 超时</string>
     <string name="chat_file_no_preview">此文件无法预览</string>
     <string name="chat_file_no_preview_type">%1$s 文件无法预览</string>
     <string name="chat_file_save_hint">保存到手机，或分享给能打开它的应用。</string>
-    <string name="chat_file_save_hint_desktop">保存后用能打开它的应用打开。</string>
+    <string name="chat_file_save_hint_desktop">在其他应用中打开，或保存副本。</string>
     <string name="chat_file_get_failed">无法获取 %1$s。%2$s</string>
     <string name="chat_get_failed_named">无法从网关获取 %1$s。</string>
 
@@ -95,6 +96,8 @@
     <string name="chat_load_failed_named">无法加载 %1$s</string>
     <string name="chat_picture_load_failed">无法加载这张图片。</string>
     <string name="chat_picture_show_failed">无法显示这张图片。</string>
+    <string name="chat_picture_show_controls">显示图片控件</string>
+    <string name="chat_picture_hide_controls">隐藏图片控件</string>
     <string name="chat_link_open">打开链接</string>
     <string name="chat_link_copy">复制链接</string>
 
@@ -123,10 +126,14 @@
     <string name="chat_sessions_open">打开会话</string>
     <string name="chat_sessions_next">下一个需要你的对话</string>
 
+    <string name="chat_gateway_screen_title">网关工具请求</string>
     <string name="chat_screen_waiting">等待你的回答</string>
     <string name="chat_screen_opening">正在打开…</string>
     <string name="chat_screen_tap_answers">点按即可在对话中回答</string>
     <string name="chat_screen_click_answers">点击即可在对话中回答</string>
+    <string name="chat_screen_asked_earlier_tap">之前问过：点按仍可在对话中回答</string>
+    <string name="chat_screen_asked_earlier_click">之前问过：点击仍可在对话中回答</string>
+    <string name="chat_screen_held">已记下你的回答：屏幕打开后就发送</string>
 
     <string name="chat_tool_failed">失败</string>
     <string name="chat_tool_suspicious">可疑输出</string>
@@ -186,6 +193,10 @@
         <item quantity="other">%1$d 个运行中</item>
     </plurals>
     <string name="chat_processes_empty">没有在运行的。智能体在后台启动的开发服务器、构建和监视程序会显示在这里。</string>
+    <string name="chat_processes_subagents">子智能体</string>
+    <string name="chat_processes_subagents_unavailable">无法获取子智能体状态。</string>
+    <string name="chat_processes_shell">终端进程</string>
+    <string name="chat_processes_shell_empty">没有后台终端进程。</string>
     <string name="chat_processes_finished">已结束</string>
     <string name="chat_process_hide_output">隐藏输出</string>
     <string name="chat_process_show_output">显示输出</string>
@@ -232,6 +243,9 @@
 
     <string name="chat_event_compaction">较早的消息已总结</string>
     <string name="chat_event_routine">已运行例程“%1$s”</string>
+    <string name="chat_event_routine_unnamed">已运行例程</string>
+    <string name="chat_event_routine_problem">例程“%1$s”报告了问题</string>
+    <string name="chat_event_routine_problem_unnamed">某个例程报告了问题</string>
     <string name="chat_event_failed_turn">此轮次未完成。</string>
     <string name="chat_event_system_messages">系统消息 · %1$d</string>
     <string name="chat_event_other_bot">另一个机器人</string>
@@ -279,6 +293,10 @@
     <string name="chat_usage_account">账户</string>
 
     <string name="chat_requests_more">还有 %1$d 个</string>
+    <string name="chat_request_minimize">最小化</string>
+    <string name="chat_request_restore">展开</string>
+    <string name="chat_request_pill_approval">需要批准</string>
+    <string name="chat_request_pill_question">有问题待回答</string>
     <string name="chat_stop_task_button">停止任务</string>
     <string name="chat_approval_title">允许此命令？</string>
     <string name="chat_approval_tool">Hermes 想用 %1$s 运行它。</string>
@@ -391,6 +409,7 @@
     <string name="chat_wont_fire_again">它不会再触发。对话会保留。</string>
 
     <string name="chat_new_chat">新对话</string>
+    <string name="chat_share_title">分享到对话</string>
     <string name="chat_options">对话选项</string>
     <string name="chat_status_needs_answer">需要你的回答</string>
     <string name="chat_status_working">进行中</string>
@@ -431,7 +450,6 @@
     <string name="chat_link_none">未连接</string>
     <string name="chat_link_connecting_again">未连接 · 正在重新连接…</string>
     <string name="chat_link_signed_out">已退出登录 · 请重新登录</string>
-    <string name="chat_link_waiting_network">正在等待网络…</string>
     <string name="chat_link_reconnecting">正在重新连接…</string>
     <string name="chat_offline_title">无法连接 %1$s</string>
     <string name="chat_offline_draft_kept">%1$s 你的草稿已保留。</string>
@@ -443,13 +461,14 @@
 
     <string name="chat_notice_voice_mic">语音需要麦克风。请在 Android 设置中允许。</string>
     <string name="chat_notice_dictation_mic">听写需要麦克风。请在 Android 设置中允许。</string>
-    <string name="chat_notice_no_desktop_voice">桌面版还没有语音对话。</string>
-    <string name="chat_notice_no_desktop_dictation">桌面版还没有听写。</string>
-    <string name="chat_notice_voice_needs_ffmpeg">语音对话需要位于 /usr/bin/ffmpeg 的 ffmpeg 才能朗读回复。请安装后再重新开始语音对话。</string>
+    <string name="chat_notice_no_desktop_voice">macOS 版还没有语音对话。</string>
+    <string name="chat_notice_no_desktop_dictation">macOS 版还没有听写。</string>
+    <string name="chat_notice_voice_needs_ffmpeg">语音对话需要 PATH 中的 ffmpeg 才能朗读回复（Linux 上为 PATH 或 /usr/bin/ffmpeg）。请安装后重新启动 Kyllene。</string>
     <string name="chat_notice_nothing_waiting">没有待处理的事项</string>
     <string name="chat_notice_adopted">你领养了 %1$s</string>
     <string name="chat_notice_prompt_not_sent">提示词未发送：Kyllene 无法连接网关。它还在输入框里。</string>
     <string name="chat_notice_call_not_started">通话未开始：Kyllene 无法连接网关。</string>
+    <string name="chat_notice_queued_edit_overtaken">它的轮次在你的编辑发出前已开始，消息按原样发送。你的编辑仍在输入框中。</string>
     <string name="chat_notice_too_many_files">每条消息最多 %1$d 个附件。</string>
     <string name="chat_notice_file_too_large">%1$s 超过 %2$d MB。</string>
     <string name="chat_uploading">正在上传 %1$s · %2$d%</string>
@@ -459,6 +478,7 @@
     <string name="chat_drop_limits">最多 %1$d 个文件，每个 %2$d MB。</string>
     <string name="chat_send_again">再次发送</string>
     <string name="chat_editing_banner">正在编辑一条消息。发送后会替换它以及之后的所有内容。</string>
+    <string name="chat_editing_queued_banner">正在编辑一条排队中的消息。发送后会修改它，并移到队列末尾。</string>
 
     <string name="chat_copy">复制</string>
     <string name="chat_edit">编辑</string>
@@ -468,6 +488,14 @@
     <string name="chat_regenerate">重新生成</string>
     <string name="chat_read_aloud">朗读</string>
     <string name="chat_stop_reading">停止朗读</string>
+    <string name="chat_pause_reading">暂停朗读</string>
+    <string name="chat_resume_reading">继续朗读</string>
+    <string name="chat_react_acknowledge">知道了</string>
+    <string name="chat_react_continue">继续</string>
+    <string name="chat_react_verify">验证</string>
+    <string name="chat_agent_reaction">智能体用 %1$s 作出了回应</string>
+    <string name="chat_react_explain">解释</string>
+    <string name="chat_reply_more">更多</string>
     <string name="chat_message_actions">消息操作</string>
     <string name="chat_queued">已排队 · 此任务完成后发送</string>
     <string name="chat_editing_in_composer">正在输入框中编辑</string>

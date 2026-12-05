@@ -49,6 +49,7 @@
     <string name="sessions_filter_needs_you">Needs you</string>
     <string name="sessions_section_threads">Threads</string>
     <string name="sessions_section_pinned">Pinned</string>
+    <string name="sessions_section_recent">Recent</string>
     <string name="sessions_show_threads">Show threads</string>
     <string name="sessions_hide_threads">Hide threads</string>
     <string name="sessions_show_pinned">Show pinned chats</string>
@@ -110,6 +111,8 @@
     <!-- A chat's actions -->
     <string name="sessions_pin">Pin</string>
     <string name="sessions_unpin">Unpin</string>
+    <string name="sessions_mark_read">Mark read</string>
+    <string name="sessions_mark_unread">Mark unread</string>
     <string name="sessions_archive">Archive</string>
     <string name="sessions_unarchive">Unarchive</string>
     <string name="sessions_archived">Archived</string>
@@ -156,6 +159,10 @@
     <string name="sessions_new_project">New project</string>
     <string name="sessions_project_options">%1$s options</string>
     <string name="sessions_choose_project">Choose a project</string>
+    <string name="sessions_move_to_project">Move to project</string>
+    <string name="sessions_move_running">That chat is running. Move it once it stops.</string>
+    <string name="sessions_move_failed">The chat couldn’t be moved.</string>
+    <string name="sessions_move_no_targets">No other project has a folder.</string>
     <string name="sessions_delete_project">Delete project</string>
     <string name="sessions_save_as_project">Save as project</string>
     <string name="sessions_choose_folder">Choose a folder</string>
@@ -178,7 +185,6 @@
     <string name="sessions_delete_project_detail">“%1$s” is removed from the gateway. Its chats stay, and are grouped by their folder again.</string>
     <string name="sessions_not_connected">Not connected.</string>
     <string name="sessions_cant_make_folders">This build can’t make folders.</string>
-    <string name="sessions_gateway_cant_change_projects">This gateway can’t change projects.</string>
     <string name="sessions_project_change_failed">Couldn’t change the project.</string>
 
     <!-- Account and profiles -->
@@ -311,6 +317,11 @@
     <string name="sessions_preset_mondays">Mondays 9:00</string>
     <string name="sessions_preset_once">Once, in 1h</string>
     <string name="sessions_routine_name_example">Morning brief</string>
+    <string name="sessions_job_model">Model</string>
+    <string name="sessions_job_model_default">Profile default</string>
+    <string name="sessions_job_model_clear">Use the profile default</string>
+    <string name="sessions_job_model_hint">Runs use the profile’s default model unless you pick one for this job.</string>
+    <string name="sessions_job_model_note">Only this job’s runs use it. The profile’s default stays as it is.</string>
     <string name="sessions_deliver_to">Deliver to</string>
     <string name="sessions_deliver_no_home">%1$s has no home channel set on the gateway, so runs would have nowhere to go.</string>
     <string name="sessions_deliver_bot_chat_detail">Each run’s result arrives in %1$s as a message it reads and answers, so a run costs it one more turn.</string>
@@ -491,4 +502,44 @@
     <string name="sessions_config_refresh_failed">Couldn’t refresh</string>
     <string name="sessions_config_save_failed">Couldn’t save %1$s</string>
     <string name="sessions_config_yaml_saved">Saved config.yaml</string>
+
+    <!-- Sidebar redesign: Hub, date groups, and multi-select -->
+    <string name="sessions_tab_hub">Hub</string>
+    <string name="sessions_hub_activity">Activity</string>
+    <string name="sessions_hub_agent">Agent</string>
+    <string name="sessions_hub_inbox_detail">Scheduled job reports</string>
+    <string name="sessions_hub_scheduled_detail">Automated runs and routines</string>
+    <string name="sessions_hub_archived_detail">Hidden chats you can still resume</string>
+    <string name="sessions_hub_capabilities_detail">Skills, toolsets and MCP servers</string>
+    <string name="sessions_hub_plugins_detail">Gateway extensions and pages</string>
+    <string name="sessions_hub_insights_detail">Usage, cost and top tools</string>
+    <string name="sessions_hub_config_detail">Hermes settings and config.yaml</string>
+    <string name="sessions_group_today">Today</string>
+    <string name="sessions_group_yesterday">Yesterday</string>
+    <string name="sessions_group_previous_week">Previous 7 days</string>
+    <string name="sessions_group_older">Older</string>
+    <string name="sessions_select">Select</string>
+    <string name="sessions_select_chat">Select %1$s</string>
+    <string name="sessions_select_chats">Select chats</string>
+    <string name="sessions_select_all">Select all</string>
+    <string name="sessions_deselect_all">Clear</string>
+    <string name="sessions_cancel_selection">Cancel selection</string>
+    <plurals name="sessions_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_title">
+        <item quantity="one">Delete %1$d chat?</item>
+        <item quantity="other">Delete %1$d chats?</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_detail">
+        <item quantity="one">This chat and its messages are removed from the gateway. This can’t be undone.</item>
+        <item quantity="other">These %1$d chats and their messages are removed from the gateway. This can’t be undone.</item>
+    </plurals>
+    <plurals name="sessions_undo_many_toast">
+        <item quantity="one">%1$s %2$d chat</item>
+        <item quantity="other">%1$s %2$d chats</item>
+    </plurals>
+    <string name="sessions_row_selected">Selected</string>
+    <string name="sessions_row_not_selected">Not selected</string>
 </resources>

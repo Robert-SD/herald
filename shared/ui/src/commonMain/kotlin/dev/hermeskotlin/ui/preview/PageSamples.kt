@@ -261,7 +261,7 @@ internal object PageSamples {
         )
     }
 
-    val jobEditor = JobEditor(deliver = "telegram")
+    val jobEditor = JobEditor(deliver = "telegram", model = "claude-sonnet-4.5", provider = "anthropic")
     const val JOB_PROMPT = "Check last night's backup, the free space on the NAS and the SMART health of each disk. Send me a short summary, and say first if anything needs me."
     const val JOB_SCHEDULE = "0 9 * * 1-5"
     const val JOB_NAME = "Morning server check"
@@ -473,13 +473,16 @@ internal object PageSamples {
         DashboardPlugin("homelab-status", "Homelab status", "Disks, backups and containers on one page.", "2.0.1", "user", PluginTab("/homelab")),
     )
 
-    /** Three saved gateways: the home one in use and primary, a named one, and one signed out. */
+    /**
+     * Three saved gateways: the home one in use and primary, a named one, and one signed out, which is the home one's
+     * address on the local network.
+     */
     val gateways = GatewayChoices(
         GatewayList(
             gateways = listOf(
-                SavedGateway("https://hermes.example.ts.net", name = "homelab"),
+                SavedGateway("https://hermes.example.ts.net", name = "homelab", group = "home"),
                 SavedGateway("https://work-hermes.example.com", name = "Work"),
-                SavedGateway("http://192.168.1.20:9119"),
+                SavedGateway("http://192.168.1.20:9119", group = "home"),
             ),
             currentUrl = "https://hermes.example.ts.net",
             primaryUrl = "https://hermes.example.ts.net",

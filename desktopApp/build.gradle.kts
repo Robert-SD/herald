@@ -35,6 +35,7 @@ kotlin {
             implementation(libs.dbus.core)
         }
         jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.kotlin.test)
             implementation(compose.desktop.uiTestJUnit4)
             implementation(compose.desktop.currentOs)
@@ -66,12 +67,15 @@ compose.desktop {
         // JNA (DPAPI, the global hotkey), Skia and JCEF's Chromium load native code, which newer JDKs warn about and
         // will block.
         jvmArgs += "--enable-native-access=ALL-UNNAMED,jcef"
+        // On X11 the Flatpak names its windows after its app ID, so shells match them to its desktop entry
+        // (LinuxWindowClass.kt); AWT keeps that name in a private field.
+        if (System.getProperty("os.name").startsWith("Linux")) jvmArgs += "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED"
 
-        // The installers (packageRelease…) leave out the library code the app never reaches. Names are kept:
-        // renaming would save little more, and code that looks classes up by name (Warmup, Compose's text menu)
-        // would need a rule for each. No optimisation either: it took over half of a Linux CI run (13 of 25 min)
-        // and saved only about 3.4 MB on top of the shrinking.
+        // Desktop ProGuard is disabled: even with optimize=false and obfuscate=false, ProGuard's single-threaded
+        // CodePreverifier took 2.5–3.5 minutes on every desktop/Flatpak build to save ~12–15 MB on a ~200 MB JCEF
+        // installer. Keep proguard-rules.pro intact in case shrinking is re-enabled later.
         buildTypes.release.proguard {
+            isEnabled = false
             obfuscate = false
             optimize = false
             configurationFiles.from(project.file("proguard-rules.pro"))
@@ -86,7 +90,7 @@ compose.desktop {
             // The JDK modules the app reaches: the default set misses DPAPI's JNA, SQLite and the JDK's own HTTP bits.
             // jdk.accessibility carries the Java Access Bridge that Windows screen readers (NVDA, JAWS) talk to; jcef
             // the Chromium that shows widgets and plugin pages, with its own files.
-            modules("java.naming", "java.net.http", "java.sql", "jdk.unsupported", "jdk.accessibility", "jcef")
+            modules("java.management", "java.naming", "java.net.http", "java.sql", "jdk.unsupported", "jdk.accessibility", "jcef")
             // D-Bus EXTERNAL authentication reads UnixSystem from this module.
             if (System.getProperty("os.name").startsWith("Linux")) modules("jdk.security.auth")
             windows {
@@ -215,7 +219,7 @@ if (System.getProperty("os.name").startsWith("Windows")) {
 if (System.getProperty("os.name").startsWith("Linux")) {
     val junixsocketVersion = libs.versions.junixsocket.get()
     afterEvaluate {
-        val shrinker = tasks.named<AbstractProguardTask>("proguardReleaseJars").get()
+        val shrinker = tasks.findByName("proguardReleaseJars") as? AbstractProguardTask ?: return@afterEvaluate
         // Snapshot the sources: inputFiles.from is a live set, so retaining it would make this collection recursive.
         val original = files(shrinker.inputFiles.from.toList())
         val nativeJars = original.filter {
@@ -251,5 +255,6 @@ if (System.getProperty("os.name").startsWith("Linux")) {
 
 // A failed check's message (which language, how wide) shows in the CI log, not only in the HTML report.
 tasks.withType<Test>().configureEach {
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
     testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

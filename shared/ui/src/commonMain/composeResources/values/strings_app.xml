@@ -82,6 +82,27 @@
     <string name="app_offline_retrying">Offline · retrying in %1$ds</string>
     <string name="app_session_expired">Session expired</string>
     <string name="app_connection_refused">Connection refused</string>
+    <string name="app_failure_host_not_found">Can’t find %1$s.</string>
+    <string name="app_failure_refused">%1$s refused the connection. Is the gateway running?</string>
+    <string name="app_failure_no_route">No route to %1$s. Is this device on its network?</string>
+    <string name="app_failure_connect_timeout">%1$s didn’t answer.</string>
+    <string name="app_failure_offline">This device is offline.</string>
+    <string name="app_failure_tls_untrusted">The certificate for %1$s isn’t trusted.</string>
+    <string name="app_failure_tls_hostname">The certificate doesn’t match %1$s.</string>
+    <string name="app_failure_tls_expired">The certificate for %1$s has expired.</string>
+    <string name="app_failure_tls_client_cert">%1$s asks for a client certificate.</string>
+    <string name="app_failure_tls_handshake">Couldn’t make a secure connection to %1$s.</string>
+    <string name="app_failure_gateway_down">%1$s answered %2$d: the gateway behind it isn’t running.</string>
+    <string name="app_failure_server_error">%1$s answered %2$d: the gateway had an error.</string>
+    <string name="app_failure_login_redirect">%1$s sent the app to a login page.</string>
+    <string name="app_failure_no_chat_route">%1$s has no chat endpoint (/api/ws).</string>
+    <string name="app_failure_forbidden">%1$s turned the chat connection down.</string>
+    <string name="app_failure_ticket_rejected">%1$s didn’t accept the connection’s sign-in.</string>
+    <string name="app_failure_session_expired">Your sign-in to %1$s expired.</string>
+    <string name="app_failure_no_response">%1$s connected but didn’t reply in time.</string>
+    <string name="app_failure_unexpected_reply">%1$s answered with something other than Hermes.</string>
+    <string name="app_failure_closed">The connection to %1$s closed (%2$d).</string>
+    <string name="app_failure_dropped">The connection to %1$s dropped.</string>
     <string name="app_sign_in_again">Your session expired. Sign in again.</string>
     <string name="app_chat_fallback_title">Chat</string>
     <string name="app_untitled_session">Untitled session</string>
@@ -211,9 +232,6 @@
     <string name="wallpaper_not_an_image">That file isn’t an image Kyllene can read.</string>
     <string name="wallpaper_read_failed">Couldn’t read that picture.</string>
 
-    <string name="update_renamed">Herald is now Kyllene</string>
-    <string name="update_renamed_detail">Same app with a new name and icon. Your sign-in, chats and settings stay.</string>
-    <string name="update_got_it">Got it</string>
 
     <string name="gateways_title">Gateways</string>
     <string name="gateways_detail">Each gateway is its own Hermes, with its own profiles and chats.</string>
@@ -232,6 +250,11 @@
     <string name="gateways_pick">Pick…</string>
     <string name="gateways_change">Change…</string>
     <string name="gateways_clear">Clear</string>
+    <string name="gateways_same_machine">Same machine as…</string>
+    <string name="gateways_same_machine_detail">When “%1$s” stops answering, Kyllene moves to another address saved for the same machine.</string>
+    <string name="gateways_same_machine_none">None</string>
+    <string name="gateways_same_machine_as">Same machine as %1$s</string>
+    <string name="gateways_failed_over">Couldn’t reach %1$s. Switched to %2$s.</string>
 
     <string name="connect_welcome">Welcome to Kyllene</string>
     <string name="connect_welcome_detail">Connect to your Hermes Agent gateway. Nothing is sent until you sign in.</string>
@@ -299,6 +322,8 @@
     <string name="signin_with_browser">Sign in with browser</string>
     <string name="signin_waiting_browser">Waiting for the browser…</string>
     <string name="signin_finish_in_browser">Finish signing in on the page that opened. Kyllene comes back by itself when you’re done.</string>
+    <string name="signin_battery_restricted">Battery usage for Kyllene is Restricted, so Android won’t let the browser hand the sign-in back. Allow background use, then come back here.</string>
+    <string name="signin_battery_settings">Battery settings</string>
     <string name="signin_different_gateway">Use a different gateway</string>
     <string name="signin_gateway_chip">Gateway %1$s</string>
     <string name="signin_or">or</string>
@@ -352,7 +377,8 @@
     <string name="check_fix_wait_a_minute">Wait a minute, then try again.</string>
     <string name="check_fix_sign_in_or_update">Sign in again; if it keeps failing, update Hermes.</string>
     <string name="check_fix_update_hermes_try_again">Update Hermes, then try again.</string>
-    <string name="check_fix_update_hermes">Update Hermes on the server.</string>
+    <string name="hermes_unsupported_version">Kyllene needs Hermes Agent 0.22 or newer. Run `hermes update`.</string>
+    <string name="check_fix_proxy_forwards_ws">Check that the proxy forwards /api/ws.</string>
     <string name="check_fix_agent_running">Check that the agent gateway is running on the server. Behind a proxy, allow WebSocket upgrades on /api/ws.</string>
     <string name="check_fix_exact_address">Use the exact address the dashboard is configured for, and check that embedded chat is enabled.</string>
     <string name="check_fix_access_token_or_proxy">Behind Cloudflare Access, add a service token for this gateway. Otherwise check that the proxy forwards /api/ws.</string>
