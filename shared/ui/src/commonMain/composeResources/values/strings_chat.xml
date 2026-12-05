@@ -66,10 +66,11 @@
     </plurals>
     <string name="chat_table_more">more in the full file</string>
     <string name="chat_file_open_failed">Couldn’t open %1$s</string>
+    <string name="chat_file_open_timed_out">Opening %1$s timed out</string>
     <string name="chat_file_no_preview">No preview for this file</string>
     <string name="chat_file_no_preview_type">No preview for %1$s files</string>
     <string name="chat_file_save_hint">Save it to the phone, or share it to an app that opens it.</string>
-    <string name="chat_file_save_hint_desktop">Save it, then open it with an app that can.</string>
+    <string name="chat_file_save_hint_desktop">Open it in another app or save a copy.</string>
     <string name="chat_file_get_failed">Couldn’t get %1$s. %2$s</string>
     <string name="chat_get_failed_named">Couldn’t get %1$s from the gateway.</string>
 
@@ -108,6 +109,8 @@
     <string name="chat_load_failed_named">Couldn’t load %1$s</string>
     <string name="chat_picture_load_failed">Couldn’t load this picture.</string>
     <string name="chat_picture_show_failed">Couldn’t show this picture.</string>
+    <string name="chat_picture_show_controls">Show image controls</string>
+    <string name="chat_picture_hide_controls">Hide image controls</string>
     <string name="chat_link_open">Open link</string>
     <string name="chat_link_copy">Copy link</string>
 
@@ -141,10 +144,14 @@
     <string name="chat_sessions_next">Next chat needing you</string>
 
     <!-- A screen the agent shows -->
+    <string name="chat_gateway_screen_title">Gateway tool request</string>
     <string name="chat_screen_waiting">Waiting for your answer</string>
     <string name="chat_screen_opening">Opening…</string>
     <string name="chat_screen_tap_answers">A tap answers in the chat</string>
     <string name="chat_screen_click_answers">A click answers in the chat</string>
+    <string name="chat_screen_asked_earlier_tap">Asked earlier: a tap still answers in the chat</string>
+    <string name="chat_screen_asked_earlier_click">Asked earlier: a click still answers in the chat</string>
+    <string name="chat_screen_held">Got your answer: it goes once the screen opens</string>
 
     <!-- Tool calls -->
     <string name="chat_tool_failed">Failed</string>
@@ -212,6 +219,10 @@
         <item quantity="other">%1$d running</item>
     </plurals>
     <string name="chat_processes_empty">Nothing running. Dev servers, builds and watchers the agent starts in the background show up here.</string>
+    <string name="chat_processes_subagents">Subagents</string>
+    <string name="chat_processes_subagents_unavailable">Subagent status is unavailable.</string>
+    <string name="chat_processes_shell">Shell processes</string>
+    <string name="chat_processes_shell_empty">No background shell processes.</string>
     <string name="chat_processes_finished">Finished</string>
     <string name="chat_process_hide_output">Hide output</string>
     <string name="chat_process_show_output">Show output</string>
@@ -260,6 +271,9 @@
     <!-- Rows the machinery writes into the chat -->
     <string name="chat_event_compaction">Earlier messages summarized</string>
     <string name="chat_event_routine">Routine “%1$s” ran</string>
+    <string name="chat_event_routine_unnamed">A routine ran</string>
+    <string name="chat_event_routine_problem">Routine “%1$s” reported a problem</string>
+    <string name="chat_event_routine_problem_unnamed">A routine reported a problem</string>
     <string name="chat_event_failed_turn">This turn did not complete.</string>
     <string name="chat_event_system_messages">System messages · %1$d</string>
     <string name="chat_event_other_bot">the other bot</string>
@@ -310,6 +324,10 @@
 
     <!-- Approvals, questions and secrets the agent asks for -->
     <string name="chat_requests_more">+%1$d more</string>
+    <string name="chat_request_minimize">Minimize</string>
+    <string name="chat_request_restore">Expand</string>
+    <string name="chat_request_pill_approval">Approval needed</string>
+    <string name="chat_request_pill_question">Question waiting</string>
     <string name="chat_stop_task_button">Stop task</string>
     <string name="chat_approval_title">Allow this command?</string>
     <string name="chat_approval_tool">Hermes wants to run this with %1$s.</string>
@@ -429,6 +447,7 @@
 
     <!-- The top bar, its status line and the empty chat -->
     <string name="chat_new_chat">New chat</string>
+    <string name="chat_share_title">Share to a chat</string>
     <string name="chat_options">Chat options</string>
     <string name="chat_status_needs_answer">Needs your answer</string>
     <string name="chat_status_working">Working</string>
@@ -472,7 +491,6 @@
     <string name="chat_link_none">No connection</string>
     <string name="chat_link_connecting_again">No connection · connecting again…</string>
     <string name="chat_link_signed_out">Signed out · sign in again</string>
-    <string name="chat_link_waiting_network">Waiting for network…</string>
     <string name="chat_link_reconnecting">Reconnecting…</string>
     <string name="chat_offline_title">Can’t reach %1$s</string>
     <string name="chat_offline_draft_kept">%1$s Your draft is kept.</string>
@@ -485,13 +503,14 @@
     <!-- Short notices over the composer -->
     <string name="chat_notice_voice_mic">Voice needs the microphone. Allow it in Android’s settings.</string>
     <string name="chat_notice_dictation_mic">Dictation needs the microphone. Allow it in Android’s settings.</string>
-    <string name="chat_notice_no_desktop_voice">Voice chat isn’t on the desktop yet.</string>
-    <string name="chat_notice_no_desktop_dictation">Dictation isn’t on the desktop yet.</string>
-    <string name="chat_notice_voice_needs_ffmpeg">Voice chat needs ffmpeg at /usr/bin/ffmpeg to speak its replies. Install it, then start the voice chat again.</string>
+    <string name="chat_notice_no_desktop_voice">Voice chat isn’t on macOS yet.</string>
+    <string name="chat_notice_no_desktop_dictation">Dictation isn’t on macOS yet.</string>
+    <string name="chat_notice_voice_needs_ffmpeg">Voice chat needs ffmpeg on the PATH to speak its replies (on Linux, the PATH or /usr/bin/ffmpeg). Install it, then restart Kyllene.</string>
     <string name="chat_notice_nothing_waiting">Nothing waiting</string>
     <string name="chat_notice_adopted">Adopted %1$s</string>
     <string name="chat_notice_prompt_not_sent">The prompt wasn’t sent: Kyllene couldn’t reach the gateway. It’s in the composer.</string>
     <string name="chat_notice_call_not_started">The call didn’t start: Kyllene couldn’t reach the gateway.</string>
+    <string name="chat_notice_queued_edit_overtaken">Its turn started before your edit went, so the message went as it was. Your edit is in the composer.</string>
     <string name="chat_notice_too_many_files">Up to %1$d attachments per message.</string>
     <string name="chat_notice_file_too_large">%1$s is larger than %2$d MB.</string>
     <string name="chat_uploading">Uploading %1$s · %2$d%</string>
@@ -501,6 +520,7 @@
     <string name="chat_drop_limits">Up to %1$d files, %2$d MB each.</string>
     <string name="chat_send_again">Send again</string>
     <string name="chat_editing_banner">Editing a message. Sending replaces it and everything after it.</string>
+    <string name="chat_editing_queued_banner">Editing a queued message. Sending changes it, and it moves to the back of the queue.</string>
 
     <!-- Messages in the conversation and what can be done with them -->
     <string name="chat_copy">Copy</string>
@@ -511,6 +531,14 @@
     <string name="chat_regenerate">Regenerate</string>
     <string name="chat_read_aloud">Read aloud</string>
     <string name="chat_stop_reading">Stop reading</string>
+    <string name="chat_pause_reading">Pause reading</string>
+    <string name="chat_resume_reading">Resume reading</string>
+    <string name="chat_react_acknowledge">Got it</string>
+    <string name="chat_react_continue">Continue</string>
+    <string name="chat_react_verify">Verify</string>
+    <string name="chat_agent_reaction">Agent reacted with %1$s</string>
+    <string name="chat_react_explain">Explain</string>
+    <string name="chat_reply_more">More</string>
     <string name="chat_message_actions">Message actions</string>
     <string name="chat_queued">Queued · sends after this task</string>
     <string name="chat_editing_in_composer">Editing in the composer</string>

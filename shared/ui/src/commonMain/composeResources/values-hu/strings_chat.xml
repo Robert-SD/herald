@@ -59,10 +59,11 @@
     </plurals>
     <string name="chat_table_more">a többi a teljes fájlban</string>
     <string name="chat_file_open_failed">Nem sikerült megnyitni: %1$s</string>
+    <string name="chat_file_open_timed_out">A(z) %1$s megnyitása túllépte az időkorlátot</string>
     <string name="chat_file_no_preview">Ehhez a fájlhoz nincs előnézet</string>
     <string name="chat_file_no_preview_type">%1$s fájlokhoz nincs előnézet</string>
     <string name="chat_file_save_hint">Mentsd a telefonra, vagy oszd meg egy alkalmazással, amely meg tudja nyitni.</string>
-    <string name="chat_file_save_hint_desktop">Mentsd el, aztán nyisd meg egy alkalmazással, amely tudja.</string>
+    <string name="chat_file_save_hint_desktop">Nyisd meg egy másik alkalmazásban, vagy ments egy másolatot.</string>
     <string name="chat_file_get_failed">Nem sikerült lekérni: %1$s. %2$s</string>
     <string name="chat_get_failed_named">Nem sikerült lekérni a Gatewayről: %1$s.</string>
 
@@ -98,6 +99,8 @@
     <string name="chat_load_failed_named">Nem sikerült betölteni: %1$s</string>
     <string name="chat_picture_load_failed">Nem sikerült betölteni ezt a képet.</string>
     <string name="chat_picture_show_failed">Nem sikerült megjeleníteni ezt a képet.</string>
+    <string name="chat_picture_show_controls">Képvezérlők megjelenítése</string>
+    <string name="chat_picture_hide_controls">Képvezérlők elrejtése</string>
     <string name="chat_link_open">Link megnyitása</string>
     <string name="chat_link_copy">Link másolása</string>
 
@@ -126,10 +129,14 @@
     <string name="chat_sessions_open">Munkamenetek megnyitása</string>
     <string name="chat_sessions_next">A következő csevegés, amely rád vár</string>
 
+    <string name="chat_gateway_screen_title">Átjáróeszköz kérése</string>
     <string name="chat_screen_waiting">A válaszodra vár</string>
     <string name="chat_screen_opening">Megnyitás…</string>
     <string name="chat_screen_tap_answers">Egy koppintással a csevegésben válaszolhatsz</string>
     <string name="chat_screen_click_answers">Egy kattintással a csevegésben válaszolhatsz</string>
+    <string name="chat_screen_asked_earlier_tap">Korábban kérdezte: egy koppintással még válaszolhatsz a csevegésben</string>
+    <string name="chat_screen_asked_earlier_click">Korábban kérdezte: egy kattintással még válaszolhatsz a csevegésben</string>
+    <string name="chat_screen_held">Megvan a válaszod: elküldjük, amint megnyílik a képernyő</string>
 
     <string name="chat_tool_failed">Sikertelen</string>
     <string name="chat_tool_suspicious">Gyanús kimenet</string>
@@ -192,6 +199,10 @@
         <item quantity="other">%1$d fut</item>
     </plurals>
     <string name="chat_processes_empty">Semmi sem fut. Az ügynök által a háttérben indított fejlesztői szerverek, buildek és figyelők itt jelennek meg.</string>
+    <string name="chat_processes_subagents">Alügynökök</string>
+    <string name="chat_processes_subagents_unavailable">Az alügynökök állapota nem érhető el.</string>
+    <string name="chat_processes_shell">Parancsértelmező-folyamatok</string>
+    <string name="chat_processes_shell_empty">Nincsenek háttérben futó parancsértelmező-folyamatok.</string>
     <string name="chat_processes_finished">Befejezett</string>
     <string name="chat_process_hide_output">Kimenet elrejtése</string>
     <string name="chat_process_show_output">Kimenet megjelenítése</string>
@@ -238,6 +249,9 @@
 
     <string name="chat_event_compaction">A korábbi üzenetek összefoglalva</string>
     <string name="chat_event_routine">Lefutott a(z) „%1$s” rutin</string>
+    <string name="chat_event_routine_unnamed">Lefutott egy rutin</string>
+    <string name="chat_event_routine_problem">A(z) „%1$s” rutin problémát jelzett</string>
+    <string name="chat_event_routine_problem_unnamed">Egy rutin problémát jelzett</string>
     <string name="chat_event_failed_turn">Ez a kör nem fejeződött be.</string>
     <string name="chat_event_system_messages">Rendszerüzenetek · %1$d</string>
     <string name="chat_event_other_bot">a másik bot</string>
@@ -286,6 +300,10 @@
     <string name="chat_usage_account">Fiók</string>
 
     <string name="chat_requests_more">+%1$d további</string>
+    <string name="chat_request_minimize">Összecsukás</string>
+    <string name="chat_request_restore">Kibontás</string>
+    <string name="chat_request_pill_approval">Engedély szükséges</string>
+    <string name="chat_request_pill_question">Kérdés vár</string>
     <string name="chat_stop_task_button">Feladat leállítása</string>
     <string name="chat_approval_title">Engedélyezed ezt a parancsot?</string>
     <string name="chat_approval_tool">A Hermes ezzel futtatná: %1$s.</string>
@@ -403,6 +421,7 @@
     <string name="chat_wont_fire_again">Többé nem jelez. A csevegés megmarad.</string>
 
     <string name="chat_new_chat">Új csevegés</string>
+    <string name="chat_share_title">Megosztás csevegésbe</string>
     <string name="chat_options">Csevegés beállításai</string>
     <string name="chat_status_needs_answer">A válaszodra vár</string>
     <string name="chat_status_working">Dolgozik</string>
@@ -444,7 +463,6 @@
     <string name="chat_link_none">Nincs kapcsolat</string>
     <string name="chat_link_connecting_again">Nincs kapcsolat · újracsatlakozás…</string>
     <string name="chat_link_signed_out">Kijelentkezve · jelentkezz be újra</string>
-    <string name="chat_link_waiting_network">Várakozás a hálózatra…</string>
     <string name="chat_link_reconnecting">Újracsatlakozás…</string>
     <string name="chat_offline_title">Nem érhető el: %1$s</string>
     <string name="chat_offline_draft_kept">%1$s A piszkozatod megmaradt.</string>
@@ -456,13 +474,14 @@
 
     <string name="chat_notice_voice_mic">A hanghoz mikrofon kell. Engedélyezd az Android beállításaiban.</string>
     <string name="chat_notice_dictation_mic">A diktáláshoz mikrofon kell. Engedélyezd az Android beállításaiban.</string>
-    <string name="chat_notice_no_desktop_voice">A hangalapú csevegés még nincs meg asztali gépen.</string>
-    <string name="chat_notice_no_desktop_dictation">A diktálás még nincs meg asztali gépen.</string>
-    <string name="chat_notice_voice_needs_ffmpeg">A hangcsevegésnek a /usr/bin/ffmpeg helyen lévő ffmpeg kell a válaszai kimondásához. Telepítsd, majd indítsd újra a hangcsevegést.</string>
+    <string name="chat_notice_no_desktop_voice">A hangalapú csevegés macOS-en még nem érhető el.</string>
+    <string name="chat_notice_no_desktop_dictation">A diktálás macOS-en még nem érhető el.</string>
+    <string name="chat_notice_voice_needs_ffmpeg">A hangcsevegésnek ffmpeg kell a PATH-ban a válaszai kimondásához (Linuxon a PATH-ban vagy a /usr/bin/ffmpeg helyen). Telepítsd, majd indítsd újra a Kyllene-t.</string>
     <string name="chat_notice_nothing_waiting">Semmi sem vár</string>
     <string name="chat_notice_adopted">Örökbe fogadtad: %1$s</string>
     <string name="chat_notice_prompt_not_sent">A prompt nem ment el: a Kyllene nem érte el a Gatewayt. A beviteli mezőben van.</string>
     <string name="chat_notice_call_not_started">A hívás nem indult el: a Kyllene nem érte el a Gatewayt.</string>
+    <string name="chat_notice_queued_edit_overtaken">A köre a szerkesztésed előtt elindult, így az üzenet változatlanul ment el. A szerkesztésed a beviteli mezőben van.</string>
     <string name="chat_notice_too_many_files">Üzenetenként legfeljebb %1$d melléklet.</string>
     <string name="chat_notice_file_too_large">%1$s nagyobb, mint %2$d MB.</string>
     <string name="chat_uploading">%1$s feltöltése · %2$d%</string>
@@ -472,6 +491,7 @@
     <string name="chat_drop_limits">Legfeljebb %1$d fájl, egyenként %2$d MB.</string>
     <string name="chat_send_again">Küldés újra</string>
     <string name="chat_editing_banner">Üzenet szerkesztése. A küldés lecseréli azt és mindent, ami utána jött.</string>
+    <string name="chat_editing_queued_banner">Sorban álló üzenet szerkesztése. A küldés módosítja, és a sor végére kerül.</string>
 
     <string name="chat_copy">Másolás</string>
     <string name="chat_edit">Szerkesztés</string>
@@ -481,6 +501,14 @@
     <string name="chat_regenerate">Újragenerálás</string>
     <string name="chat_read_aloud">Felolvasás</string>
     <string name="chat_stop_reading">Felolvasás leállítása</string>
+    <string name="chat_pause_reading">Felolvasás szüneteltetése</string>
+    <string name="chat_resume_reading">Felolvasás folytatása</string>
+    <string name="chat_react_acknowledge">Értem</string>
+    <string name="chat_react_continue">Folytatás</string>
+    <string name="chat_react_verify">Ellenőrzés</string>
+    <string name="chat_agent_reaction">Az ügynök reakciója: %1$s</string>
+    <string name="chat_react_explain">Magyarázat</string>
+    <string name="chat_reply_more">Továbbiak</string>
     <string name="chat_message_actions">Üzenetműveletek</string>
     <string name="chat_queued">Sorban · a feladat után megy el</string>
     <string name="chat_editing_in_composer">Szerkesztés a beviteli mezőben</string>

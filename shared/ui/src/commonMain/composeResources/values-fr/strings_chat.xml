@@ -59,10 +59,11 @@
     </plurals>
     <string name="chat_table_more">de plus dans le fichier complet</string>
     <string name="chat_file_open_failed">Impossible d’ouvrir %1$s</string>
+    <string name="chat_file_open_timed_out">Le délai d’ouverture de %1$s a expiré</string>
     <string name="chat_file_no_preview">Pas d’aperçu pour ce fichier</string>
     <string name="chat_file_no_preview_type">Pas d’aperçu pour les fichiers %1$s</string>
     <string name="chat_file_save_hint">Enregistrez-le sur le téléphone, ou partagez-le avec une app qui l’ouvre.</string>
-    <string name="chat_file_save_hint_desktop">Enregistrez-le, puis ouvrez-le avec une app adaptée.</string>
+    <string name="chat_file_save_hint_desktop">Ouvrez le fichier dans une autre application ou enregistrez une copie.</string>
     <string name="chat_file_get_failed">Impossible de récupérer %1$s. %2$s</string>
     <string name="chat_get_failed_named">Impossible de récupérer %1$s depuis le Gateway.</string>
 
@@ -98,6 +99,8 @@
     <string name="chat_load_failed_named">Impossible de charger %1$s</string>
     <string name="chat_picture_load_failed">Impossible de charger cette image.</string>
     <string name="chat_picture_show_failed">Impossible d’afficher cette image.</string>
+    <string name="chat_picture_show_controls">Afficher les commandes de l’image</string>
+    <string name="chat_picture_hide_controls">Masquer les commandes de l’image</string>
     <string name="chat_link_open">Ouvrir le lien</string>
     <string name="chat_link_copy">Copier le lien</string>
 
@@ -126,10 +129,14 @@
     <string name="chat_sessions_open">Ouvrir les sessions</string>
     <string name="chat_sessions_next">Prochaine conversation qui vous attend</string>
 
+    <string name="chat_gateway_screen_title">Demande d’un outil de la passerelle</string>
     <string name="chat_screen_waiting">En attente de votre réponse</string>
     <string name="chat_screen_opening">Ouverture…</string>
     <string name="chat_screen_tap_answers">Un appui répond dans la conversation</string>
     <string name="chat_screen_click_answers">Un clic répond dans la conversation</string>
+    <string name="chat_screen_asked_earlier_tap">Demandé plus tôt : un appui répond encore dans la conversation</string>
+    <string name="chat_screen_asked_earlier_click">Demandé plus tôt : un clic répond encore dans la conversation</string>
+    <string name="chat_screen_held">Réponse retenue : elle part dès que l’écran est ouvert</string>
 
     <string name="chat_tool_failed">Échec</string>
     <string name="chat_tool_suspicious">Sortie suspecte</string>
@@ -192,6 +199,10 @@
         <item quantity="other">%1$d en cours</item>
     </plurals>
     <string name="chat_processes_empty">Rien en cours. Les serveurs de dev, builds et watchers que l’agent lance en arrière-plan apparaissent ici.</string>
+    <string name="chat_processes_subagents">Sous-agents</string>
+    <string name="chat_processes_subagents_unavailable">L’état des sous-agents est indisponible.</string>
+    <string name="chat_processes_shell">Processus du terminal</string>
+    <string name="chat_processes_shell_empty">Aucun processus du terminal en arrière-plan.</string>
     <string name="chat_processes_finished">Terminés</string>
     <string name="chat_process_hide_output">Masquer la sortie</string>
     <string name="chat_process_show_output">Afficher la sortie</string>
@@ -238,6 +249,9 @@
 
     <string name="chat_event_compaction">Messages précédents résumés</string>
     <string name="chat_event_routine">Routine « %1$s » exécutée</string>
+    <string name="chat_event_routine_unnamed">Une routine a été exécutée</string>
+    <string name="chat_event_routine_problem">La routine « %1$s » a signalé un problème</string>
+    <string name="chat_event_routine_problem_unnamed">Une routine a signalé un problème</string>
     <string name="chat_event_failed_turn">Ce tour ne s’est pas terminé.</string>
     <string name="chat_event_system_messages">Messages système · %1$d</string>
     <string name="chat_event_other_bot">l’autre bot</string>
@@ -286,6 +300,10 @@
     <string name="chat_usage_account">Compte</string>
 
     <string name="chat_requests_more">+%1$d de plus</string>
+    <string name="chat_request_minimize">Réduire</string>
+    <string name="chat_request_restore">Développer</string>
+    <string name="chat_request_pill_approval">Autorisation requise</string>
+    <string name="chat_request_pill_question">Question en attente</string>
     <string name="chat_stop_task_button">Arrêter la tâche</string>
     <string name="chat_approval_title">Autoriser cette commande ?</string>
     <string name="chat_approval_tool">Hermes veut l’exécuter avec %1$s.</string>
@@ -403,6 +421,7 @@
     <string name="chat_wont_fire_again">Il ne se déclenchera plus. La conversation reste.</string>
 
     <string name="chat_new_chat">Nouvelle conversation</string>
+    <string name="chat_share_title">Partager dans une conversation</string>
     <string name="chat_options">Options de la conversation</string>
     <string name="chat_status_needs_answer">Attend votre réponse</string>
     <string name="chat_status_working">Au travail</string>
@@ -444,7 +463,6 @@
     <string name="chat_link_none">Pas de connexion</string>
     <string name="chat_link_connecting_again">Pas de connexion · reconnexion…</string>
     <string name="chat_link_signed_out">Déconnecté · reconnectez-vous</string>
-    <string name="chat_link_waiting_network">En attente du réseau…</string>
     <string name="chat_link_reconnecting">Reconnexion…</string>
     <string name="chat_offline_title">Impossible de joindre %1$s</string>
     <string name="chat_offline_draft_kept">%1$s Votre brouillon est conservé.</string>
@@ -456,13 +474,14 @@
 
     <string name="chat_notice_voice_mic">La voix a besoin du micro. Autorisez-le dans les paramètres d’Android.</string>
     <string name="chat_notice_dictation_mic">La dictée a besoin du micro. Autorisez-le dans les paramètres d’Android.</string>
-    <string name="chat_notice_no_desktop_voice">Le chat vocal n’est pas encore sur ordinateur.</string>
-    <string name="chat_notice_no_desktop_dictation">La dictée n’est pas encore sur ordinateur.</string>
-    <string name="chat_notice_voice_needs_ffmpeg">Le chat vocal a besoin de ffmpeg dans /usr/bin/ffmpeg pour dire ses réponses. Installez-le, puis relancez le chat vocal.</string>
+    <string name="chat_notice_no_desktop_voice">Le chat vocal n’est pas encore disponible sur macOS.</string>
+    <string name="chat_notice_no_desktop_dictation">La dictée n’est pas encore disponible sur macOS.</string>
+    <string name="chat_notice_voice_needs_ffmpeg">Le chat vocal a besoin de ffmpeg dans le PATH pour dire ses réponses (sous Linux, dans le PATH ou dans /usr/bin/ffmpeg). Installez-le, puis redémarrez Kyllene.</string>
     <string name="chat_notice_nothing_waiting">Rien en attente</string>
     <string name="chat_notice_adopted">%1$s adopté</string>
     <string name="chat_notice_prompt_not_sent">Le prompt n’a pas été envoyé : Kyllene n’a pas pu joindre le Gateway. Il est dans la zone de saisie.</string>
     <string name="chat_notice_call_not_started">L’appel n’a pas démarré : Kyllene n’a pas pu joindre le Gateway.</string>
+    <string name="chat_notice_queued_edit_overtaken">Son tour a commencé avant votre modification : le message est parti tel quel. Votre modification est dans la zone de saisie.</string>
     <string name="chat_notice_too_many_files">Jusqu’à %1$d pièces jointes par message.</string>
     <string name="chat_notice_file_too_large">%1$s dépasse %2$d Mo.</string>
     <string name="chat_uploading">Envoi de %1$s · %2$d %</string>
@@ -472,6 +491,7 @@
     <string name="chat_drop_limits">Jusqu’à %1$d fichiers, %2$d Mo chacun.</string>
     <string name="chat_send_again">Renvoyer</string>
     <string name="chat_editing_banner">Modification d’un message. L’envoi le remplace, ainsi que tout ce qui suit.</string>
+    <string name="chat_editing_queued_banner">Modification d’un message en file. L’envoi le modifie et le place en fin de file.</string>
 
     <string name="chat_copy">Copier</string>
     <string name="chat_edit">Modifier</string>
@@ -481,6 +501,14 @@
     <string name="chat_regenerate">Régénérer</string>
     <string name="chat_read_aloud">Lire à voix haute</string>
     <string name="chat_stop_reading">Arrêter la lecture</string>
+    <string name="chat_pause_reading">Mettre la lecture en pause</string>
+    <string name="chat_resume_reading">Reprendre la lecture</string>
+    <string name="chat_react_acknowledge">Compris</string>
+    <string name="chat_react_continue">Continuer</string>
+    <string name="chat_react_verify">Vérifier</string>
+    <string name="chat_agent_reaction">L’agent a réagi avec %1$s</string>
+    <string name="chat_react_explain">Expliquer</string>
+    <string name="chat_reply_more">Plus</string>
     <string name="chat_message_actions">Actions du message</string>
     <string name="chat_queued">En file · part après cette tâche</string>
     <string name="chat_editing_in_composer">En cours de modification dans la zone de saisie</string>

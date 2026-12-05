@@ -1,5 +1,8 @@
 package dev.hermeskotlin.core.gateway
 
+import dev.hermeskotlin.core.network.GatewayFailure
+import dev.hermeskotlin.core.network.gatewayFailure
+import dev.hermeskotlin.core.network.redactedError
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -21,6 +24,9 @@ sealed interface ProbeResult {
     data class Reachable(val url: GatewayUrl, val status: GatewayStatus) : ProbeResult {
         /** A gated dashboard needs a password provider or browser sign-in for the app to get in. */
         val canSignIn: Boolean get() = !status.authRequired || status.supportsPasswordLogin || status.supportsNativeSignIn
+
+        /** Its Hermes is older than Kyllene supports ([HermesVersion.OLDEST_SUPPORTED]): it still connects, with a warning. */
+        val unsupportedVersion: Boolean get() = HermesVersion.isUnsupported(status.version)
     }
 
     /** Something answered, but not like a Hermes dashboard. */
@@ -75,8 +81,12 @@ class GatewayProbe(private val client: HttpClient) {
     } catch (_: HttpRequestTimeoutException) {
         ProbeResult.Unreachable(url, "Timed out. Check the address, VPN or Tailscale connection.")
     } catch (e: Exception) {
-        if (isClientCertDemand(e)) ProbeResult.ClientCertRequired(url, e.message ?: e::class.simpleName ?: "TLS handshake failed")
-        else ProbeResult.Unreachable(url, e.message ?: e::class.simpleName ?: "Connection failed")
+        // Told apart as the live connection tells them apart (gatewayFailure).
+        if (gatewayFailure(e) == GatewayFailure.Tls(GatewayFailure.Tls.Kind.ClientCertRequired)) {
+            ProbeResult.ClientCertRequired(url, redactedError(e.message ?: e::class.simpleName ?: "TLS handshake failed"))
+        } else {
+            ProbeResult.Unreachable(url, redactedError(e.message ?: e::class.simpleName ?: "Connection failed"))
+        }
     }
 
     private companion object {

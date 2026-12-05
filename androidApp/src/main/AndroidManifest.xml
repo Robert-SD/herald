@@ -9,10 +9,13 @@
     <!-- WebRTC watches the network for the call; without this it aborts as the call starts. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- A voice chat goes on with the screen off, like a call (VoiceCallService). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- A reply read aloud goes on with the screen off, like music (ReadAloudService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- With Notifications anywhere, pick the ntfy stream up again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- The Sound phone tool: Do Not Disturb and the ringer, once the user grants Do Not Disturb access. -->
@@ -28,7 +31,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Only if the user also allows location while Herald is closed, from its own row under the Location switch. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
-    <!-- The Calendar phone tool: reads events, and adds or moves one after the user allows it. -->
+    <!-- The Calendar phone tool: reads, adds and moves events according to the tool settings. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- The Contacts phone tool looks people up by name, number or email; it never writes. -->
@@ -68,7 +71,7 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
-        <!-- The Alarms phone tool checks there's a clock app before it asks the user. -->
+        <!-- The Alarms phone tool checks for a clock app before setting an alarm or timer. -->
         <intent>
             <action android:name="android.intent.action.SET_ALARM" />
         </intent>
@@ -80,7 +83,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
-        <!-- The Open phone tool checks there's a browser, a maps app or a share target before it asks the user. -->
+        <!-- The Open phone tool checks for a browser, maps app or share target before opening it. -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -160,7 +163,8 @@
                 <data android:scheme="${applicationId}" />
             </intent-filter>
             <!--
-                Text, links, pictures and files shared from other apps start a new chat with them as its draft.
+                Text, links, pictures and files shared from other apps ask which chat they go to first: one already
+                open, or a new one, with the share as its draft.
                 Any type: the composer attaches any file, within its size limits.
             -->
             <intent-filter>
@@ -357,23 +361,6 @@
             android:exported="false" />
 
         <!--
-            Messages from Herald's watch app (the Data Layer delivers only from an app with this package name and
-            signing key): what's asked there goes to Hermes from here.
-        -->
-        <service
-            android:name=".wear.WearBridgeService"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
-                <action android:name="com.google.android.gms.wearable.CHANNEL_EVENT" />
-                <data
-                    android:host="*"
-                    android:pathPrefix="/herald/"
-                    android:scheme="wear" />
-            </intent-filter>
-        </service>
-
-        <!--
             Messages from Kyllene's Pebble watchapp, handed over by the Pebble phone app while the watchapp is open.
             Exported for the Pebble app to bind; PebbleKit's base class answers only the Pebble app Kyllene picked
             (PebbleApps), checked by the caller's uid.
@@ -391,6 +378,22 @@
             android:name=".notify.VoiceCallService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- Keeps the app answering the browser's return to it (on 127.0.0.1) while a sign-in in the browser waits. -->
+        <service
+            android:name=".notify.SignInService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="true">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps a loopback listener answering while the user signs in to their self-hosted agent gateway in the browser (RFC 8252 native sign-in); stopped when the sign-in ends." />
+        </service>
+
+        <service
+            android:name=".notify.ReadAloudService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Herald as the phone's digital assistant: the assist gesture opens a panel over the current app. -->
         <service

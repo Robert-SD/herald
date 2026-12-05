@@ -97,7 +97,11 @@ class HeraldActivity : FragmentActivity() {
         followAppLockSetting()
         askForNotificationsOnFirstTurn()
         if (savedInstanceState == null) handleIntent(intent)
-        val browser = InAppBrowser(this) { windowPrefs.getBoolean(KEY_DARK, false) }
+        val browser = InAppBrowser(
+            this,
+            dark = { windowPrefs.getBoolean(KEY_DARK, false) },
+            openWebLinksInBrowser = { settings.settings.value?.openWebLinksInBrowser == true },
+        )
         askPhoneQuestionsInApp()
         bots.republishIfIconChanged()
         setContent {
@@ -191,9 +195,11 @@ class HeraldActivity : FragmentActivity() {
     }
 
     /**
-     * Shared text and files become a draft for the user to look over and send: in a new chat, or in
-     * [bot]'s chat when the share sheet aimed it at a bot. The files are read through the composer's own
-     * pipeline (photos scaled down, size limits). Before sign-in the draft waits and opens once signed in.
+     * Shared text and files become a draft for the user to look over and send: in a new chat, or in [bot]'s chat
+     * when the share sheet aimed it at a bot. With neither, the app asks which chat first (an open one or a new
+     * one), so a share into a chat already running doesn't start another. The files are read through the
+     * composer's own pipeline (photos scaled down, size limits). Before sign-in the draft waits and opens once
+     * signed in.
      */
     private fun share(shared: SharedContent, bot: String?) {
         if (shared.isEmpty) return
@@ -201,7 +207,7 @@ class HeraldActivity : FragmentActivity() {
         appScope.launch {
             val (files, error) = readAttachments(applicationContext, shared.filesToAttach.map(Uri::parse))
             val draft = ComposeDraft(text = shared.draftText, attachments = files, notice = error ?: shared.leftOverNotice)
-            if (bot != null) links.shareToBot(bot, draft) else links.newChat(draft)
+            if (bot != null) links.shareToBot(bot, draft) else links.share(draft)
         }
     }
 

@@ -8,8 +8,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.graphics.drawable.Icon
 import android.media.RingtoneManager
+import android.media.session.MediaSession
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -24,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import dev.hermeskotlin.android.HeraldActivity
 import dev.hermeskotlin.android.R
+import dev.hermeskotlin.core.chat.replyTextOrNull
 import dev.hermeskotlin.core.chat.ApprovalChoice
 import dev.hermeskotlin.core.chat.InputRequest
 import dev.hermeskotlin.core.chat.choicesAway
@@ -74,12 +78,18 @@ class ChatNotifications(
      */
     fun createChannels() {
         manager.createNotificationChannelsCompat(
-            listOf(
+            listOfNotNull(
                 NotificationChannelCompat.Builder(CHANNEL_CONNECTION, NotificationManagerCompat.IMPORTANCE_MIN)
                     .setName(str(R.string.channel_connection_name))
                     .setDescription(str(R.string.channel_connection_description))
                     .setShowBadge(false)
                     .build(),
+                // Live Updates come with Android 16; before it the category would stay empty in the system settings.
+                NotificationChannelCompat.Builder(CHANNEL_LIVE_UPDATE, NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName(str(R.string.channel_live_update_name))
+                    .setShowBadge(false)
+                    .build()
+                    .takeIf { Build.VERSION.SDK_INT >= 36 },
                 NotificationChannelCompat.Builder(CHANNEL_REQUESTS, NotificationManagerCompat.IMPORTANCE_HIGH)
                     .setName(str(R.string.channel_requests_name))
                     .setDescription(str(R.string.channel_requests_description))
@@ -228,12 +238,73 @@ class ChatNotifications(
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             )
 
-    /**
-     * The ongoing notification of [ChatService], which Android requires while it keeps Herald up: one
-     * constant, quiet line in the shade's silent section, no status-bar icon. It says only whether Herald
-     * is connected, never what a turn is doing (that's the app's to show), so there's nothing in it to
-     * go stale. "Turn off" turns off Notifications anywhere, which keeps it up between turns.
-     */
+    private var liveUpdateToken = 0
+    private var liveUpdateVisible = false
+    private var liveUpdatePosted = false
+    private var liveUpdateDismissed = false
+
+    internal fun postLiveUpdate(state: LiveUpdateState?, chat: String?, title: String?, approval: Boolean, bots: BotNotifier) {
+        if (liveUpdateDismissed) return
+        val status = str(when {
+            state == null -> R.string.notification_live_idle
+            approval -> R.string.notification_live_approval
+            state.needsYou -> R.string.notification_live_waiting
+            else -> R.string.notification_live_working
+        })
+        val builder = base(CHANNEL_LIVE_UPDATE, chat, title)
+            .setContentTitle(str(R.string.app_name))
+            .setContentText(title?.let { "$it · $status" } ?: status)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(false)
+            .setOngoing(state != null)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setRequestPromotedOngoing(state != null)
+            .setDeleteIntent(action(NotificationActionReceiver.ACTION_LIVE_UPDATE_CLEARED, liveUpdateToken.toString()) {
+                putExtra(NotificationActionReceiver.EXTRA_LIVE_UPDATE, liveUpdateToken)
+            })
+        if (chat != null) {
+            val destination = bots.botWithChat(chat)?.let { openBot(it, chat) } ?: openApp(chat, title)
+            val actionLabel = str(if (state?.needsYou == true) R.string.notification_live_review else R.string.notification_live_open)
+            builder.setContentIntent(destination)
+                .addAction(0, actionLabel, destination)
+        }
+        if (state != null) {
+            val count = "%d".format(state.count)
+            builder.setLargeIcon(liveUpdateIcon(context, state.icons, count, state.needsYou, bots))
+                .setShortCriticalText(if (state.needsYou) "⚠" else count)
+        } else if (chat != null) {
+            builder.setLargeIcon(liveUpdateIcon(context, listOf(chat), null, false, bots))
+        }
+        liveUpdateVisible = post(null, LIVE_UPDATE_ID, builder.build())
+        liveUpdatePosted = liveUpdatePosted || liveUpdateVisible
+    }
+
+    internal fun dismissLiveUpdate(token: Int) {
+        if (token != liveUpdateToken) return
+        liveUpdateDismissed = true
+        liveUpdateVisible = false
+    }
+
+    internal fun hideLiveUpdate() {
+        if (!liveUpdateVisible) return
+        manager.cancel(null, LIVE_UPDATE_ID)
+        liveUpdateVisible = false
+    }
+
+    internal fun clearPreviousLiveUpdate() = manager.cancel(null, LIVE_UPDATE_ID)
+
+    internal fun endLiveUpdate() {
+        hideLiveUpdate()
+        resetLiveUpdateDismissal()
+    }
+
+    internal fun resetLiveUpdateDismissal() {
+        if (liveUpdatePosted) liveUpdateToken++
+        liveUpdatePosted = false
+        liveUpdateDismissed = false
+    }
+
+    /** The quiet notification Android requires while [ChatService] keeps the connection up. */
     fun ongoing(connection: ConnectionState, pushAnywhere: Boolean = false): Notification {
         val text = when {
             connection is ConnectionState.Connected -> str(R.string.notification_connected)
@@ -255,6 +326,19 @@ class ChatNotifications(
             .build()
     }
 
+    /**
+     * The ongoing notification of [SignInService] while a sign-in waits for the browser to come back: quiet, and gone
+     * as soon as the sign-in ends. A tap brings Kyllene back, where the sign-in can be cancelled.
+     */
+    fun signIn(): Notification = base(CHANNEL_CONNECTION)
+        .setContentTitle(str(R.string.notification_sign_in_title))
+        .setContentText(str(R.string.notification_sign_in_text))
+        .setOngoing(true)
+        .setAutoCancel(false)
+        .setSilent(true)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        .build()
+
     /** The ongoing notification of a voice chat kept up like a call ([VoiceCallService]): back to it, or [end] it. */
     fun voiceCall(end: PendingIntent): Notification = base(CHANNEL_VOICE)
         .setContentTitle(str(R.string.notification_voice_title))
@@ -266,6 +350,40 @@ class ChatNotifications(
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         .addAction(0, str(R.string.notification_voice_end), end)
         .build()
+
+    /**
+     * The ongoing notification of a reply read aloud kept up like music ([ReadAloudService]): a media notification of
+     * [session], so the lock screen shows it with Pause or Resume ([toggle]) and [stop]. It says nothing of the reply.
+     */
+    fun readAloud(session: MediaSession.Token, paused: Boolean, toggle: PendingIntent, stop: PendingIntent): Notification {
+        val builder = Notification.Builder(context, CHANNEL_VOICE)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(ContextCompat.getColor(context, R.color.notification_accent))
+            .setContentIntent(openApp(null, null))
+            .setContentTitle(str(R.string.notification_read_aloud_title))
+            .setContentText(str(R.string.notification_read_aloud_text))
+            .setCategory(Notification.CATEGORY_TRANSPORT)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, if (paused) android.R.drawable.ic_media_play else android.R.drawable.ic_media_pause),
+                    str(if (paused) R.string.notification_read_aloud_resume else R.string.notification_read_aloud_pause),
+                    toggle,
+                ).build(),
+            )
+            .addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, android.R.drawable.ic_menu_close_clear_cancel),
+                    str(R.string.notification_read_aloud_stop),
+                    stop,
+                ).build(),
+            )
+            .setStyle(Notification.MediaStyle().setMediaSession(session).setShowActionsInCompactView(0, 1))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        return builder.build()
+    }
 
     fun postOngoing(connection: ConnectionState, pushAnywhere: Boolean = false) =
         post(null, WORKING_ID, ongoing(connection, pushAnywhere))
@@ -573,8 +691,16 @@ class ChatNotifications(
 
     /** A finished turn, with an inline Reply that sends the next prompt to the same chat. */
     fun postReply(storedSessionId: String, title: String?, text: String, failed: Boolean) {
+        if (!failed && text.replyTextOrNull() == null) return
         val preview = text.toPlainText().take(MAX_PREVIEW)
-            .ifBlank { if (failed) str(R.string.notification_turn_failed_text) else str(R.string.notification_done) }
+            // A reply that is only a picture is still a reply; other markup that renders as nothing isn't.
+            .ifBlank {
+                when {
+                    failed -> str(R.string.notification_turn_failed_text)
+                    MARKDOWN_IMAGE.containsMatchIn(text) -> finished
+                    else -> return
+                }
+            }
         val input = RemoteInput.Builder(NotificationActionReceiver.KEY_TEXT).setLabel(str(R.string.notification_message_hermes)).build()
         val notification = base(CHANNEL_REPLIES, storedSessionId, title)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -604,11 +730,15 @@ class ChatNotifications(
      * conversations and can be prioritised or bubbled like a person's.
      */
     fun postBotMessage(bot: Bot, picture: ByteArray?, storedSessionId: String, text: String, viaPush: Boolean = false) {
-        val preview = text.toPlainText().take(MAX_PREVIEW).ifBlank { return }
+        val preview = text.replyTextOrNull()?.toPlainText()?.take(MAX_PREVIEW)
+            // As in postReply: a reply that is only a picture is still a reply.
+            ?.ifBlank { if (MARKDOWN_IMAGE.containsMatchIn(text)) finished else "" }
+            ?.takeIf(String::isNotBlank) ?: return
         // One message can arrive both over the gateway socket and through push: the second copy is dropped.
         // The same words twice from one path are two messages (a bot repeating itself) and both notify.
         val now = System.currentTimeMillis()
-        val key = bot.name + "\u0000" + preview.take(DEDUPE_PREFIX)
+        // Every picture says "Finished.": its own Markdown tells two pictures apart.
+        val key = bot.name + "\u0000" + (if (preview == finished) text.trim() else preview).take(DEDUPE_PREFIX)
         synchronized(recentBotMessages) {
             recentBotMessages.values.removeAll { now - it.second > DEDUPE_WINDOW_MS }
             val earlier = recentBotMessages[key]
@@ -826,7 +956,7 @@ class ChatNotifications(
         unreadBotMessages.clear()
         unreadRoomLines.clear()
         // A call stays: Herald starting behind its full screen isn't the user looking ([hangUp] is).
-        manager.activeNotifications.filter { it.id != WORKING_ID && it.id != VOICE_ID && it.id != CALL_ID }.forEach { manager.cancel(it.tag, it.id) }
+        manager.activeNotifications.filter { it.id != WORKING_ID && it.id != VOICE_ID && it.id != READ_ALOUD_ID && it.id != CALL_ID }.forEach { manager.cancel(it.tag, it.id) }
     }
 
     /** Herald is in front: every call ringing is answered by looking, and posts no notification later. */
@@ -883,6 +1013,8 @@ class ChatNotifications(
         /** With [EXTRA_OPEN_INBOX] on an Inbox notification's Mark read, and in its extras: the gateway the run is of. */
         const val EXTRA_INBOX_GATEWAY = "inbox_gateway"
         const val CALL_ID = 9
+        const val READ_ALOUD_ID = 10
+        const val SIGN_IN_ID = 11
 
         /** On an Answer's launch intent: the request whose call was answered. */
         const val EXTRA_ANSWERED_CALL = "answered_call"
@@ -901,6 +1033,8 @@ class ChatNotifications(
         const val EXTRA_OPEN_BOT = "open_bot"
 
         private const val CHANNEL_WORKING_OLD = "working"
+        private const val LIVE_UPDATE_ID = 73
+        private const val CHANNEL_LIVE_UPDATE = "live_update"
         private const val CHANNEL_CONNECTION = "connection"
         private const val CHANNEL_REQUESTS = "requests"
         private const val CHANNEL_REPLIES = "replies"
@@ -936,6 +1070,9 @@ private val ApprovalChoice.label: Int
         ApprovalChoice.Always -> R.string.notification_allow_always
         ApprovalChoice.Deny -> R.string.notification_deny
     }
+
+/** A Markdown picture, `![caption](url)`. */
+private val MARKDOWN_IMAGE = Regex("!\\[[^]]*]\\([^)]+\\)")
 
 /** Markdown reads badly in the shade; keep the words, drop the markup. */
 internal fun String.toPlainText(): String = this

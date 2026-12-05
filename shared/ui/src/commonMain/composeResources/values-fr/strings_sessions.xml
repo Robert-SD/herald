@@ -46,6 +46,7 @@
     <string name="sessions_filter_needs_you">Vous attendent</string>
     <string name="sessions_section_threads">Fils</string>
     <string name="sessions_section_pinned">Épinglées</string>
+    <string name="sessions_section_recent">Récentes</string>
     <string name="sessions_show_threads">Afficher les fils</string>
     <string name="sessions_hide_threads">Masquer les fils</string>
     <string name="sessions_show_pinned">Afficher les conversations épinglées</string>
@@ -107,6 +108,8 @@
     <!-- A chat's actions -->
     <string name="sessions_pin">Épingler</string>
     <string name="sessions_unpin">Désépingler</string>
+    <string name="sessions_mark_read">Marquer comme lu</string>
+    <string name="sessions_mark_unread">Marquer comme non lu</string>
     <string name="sessions_archive">Archiver</string>
     <string name="sessions_unarchive">Désarchiver</string>
     <string name="sessions_archived">Archivée</string>
@@ -153,6 +156,10 @@
     <string name="sessions_new_project">Nouveau projet</string>
     <string name="sessions_project_options">Options de %1$s</string>
     <string name="sessions_choose_project">Choisir un projet</string>
+    <string name="sessions_move_to_project">Déplacer vers un projet</string>
+    <string name="sessions_move_running">Cette conversation est en cours. Déplacez-la quand elle sera terminée.</string>
+    <string name="sessions_move_failed">La conversation n’a pas pu être déplacée.</string>
+    <string name="sessions_move_no_targets">Aucun autre projet n’a de dossier.</string>
     <string name="sessions_delete_project">Supprimer le projet</string>
     <string name="sessions_save_as_project">Enregistrer comme projet</string>
     <string name="sessions_choose_folder">Choisir un dossier</string>
@@ -175,7 +182,6 @@
     <string name="sessions_delete_project_detail">« %1$s » est supprimé de la gateway. Ses conversations restent et sont de nouveau regroupées par dossier.</string>
     <string name="sessions_not_connected">Non connecté.</string>
     <string name="sessions_cant_make_folders">Cette version ne peut pas créer de dossiers.</string>
-    <string name="sessions_gateway_cant_change_projects">Cette gateway ne peut pas modifier les projets.</string>
     <string name="sessions_project_change_failed">Impossible de modifier le projet.</string>
 
     <!-- Account and profiles -->
@@ -303,6 +309,11 @@
     <string name="sessions_preset_mondays">Le lundi 9:00</string>
     <string name="sessions_preset_once">Une fois, dans 1 h</string>
     <string name="sessions_routine_name_example">Briefing du matin</string>
+    <string name="sessions_job_model">Modèle</string>
+    <string name="sessions_job_model_default">Modèle par défaut du profil</string>
+    <string name="sessions_job_model_clear">Utiliser le modèle par défaut du profil</string>
+    <string name="sessions_job_model_hint">Les exécutions utilisent le modèle par défaut du profil, sauf si vous en choisissez un pour cette tâche.</string>
+    <string name="sessions_job_model_note">Seules les exécutions de cette tâche l’utilisent. Le modèle par défaut du profil ne change pas.</string>
     <string name="sessions_deliver_to">Envoyer vers</string>
     <string name="sessions_deliver_no_home">%1$s n’a pas de canal principal sur la gateway, les exécutions n’auraient donc nulle part où aller.</string>
     <string name="sessions_deliver_bot_chat_detail">Le résultat de chaque exécution arrive dans %1$s comme un message qu’il lit et auquel il répond : une exécution lui coûte donc un tour de plus.</string>
@@ -476,4 +487,44 @@
     <string name="sessions_config_refresh_failed">Actualisation impossible</string>
     <string name="sessions_config_save_failed">Impossible d’enregistrer %1$s</string>
     <string name="sessions_config_yaml_saved">config.yaml enregistré</string>
+
+    <!-- Sidebar redesign: Hub, date groups, and multi-select -->
+    <string name="sessions_tab_hub">Hub</string>
+    <string name="sessions_hub_activity">Activité</string>
+    <string name="sessions_hub_agent">Agent</string>
+    <string name="sessions_hub_inbox_detail">Rapports des tâches planifiées</string>
+    <string name="sessions_hub_scheduled_detail">Exécutions et routines automatisées</string>
+    <string name="sessions_hub_archived_detail">Chats masqués toujours accessibles</string>
+    <string name="sessions_hub_capabilities_detail">Compétences, outils et serveurs MCP</string>
+    <string name="sessions_hub_plugins_detail">Extensions et pages de la gateway</string>
+    <string name="sessions_hub_insights_detail">Utilisation, coût et outils favoris</string>
+    <string name="sessions_hub_config_detail">Réglages d’Hermes et config.yaml</string>
+    <string name="sessions_group_today">Aujourd’hui</string>
+    <string name="sessions_group_yesterday">Hier</string>
+    <string name="sessions_group_previous_week">7 derniers jours</string>
+    <string name="sessions_group_older">Plus ancien</string>
+    <string name="sessions_select">Sélectionner</string>
+    <string name="sessions_select_chat">Sélectionner %1$s</string>
+    <string name="sessions_select_chats">Sélectionner des chats</string>
+    <string name="sessions_select_all">Tout sélectionner</string>
+    <string name="sessions_deselect_all">Effacer</string>
+    <string name="sessions_cancel_selection">Annuler la sélection</string>
+    <plurals name="sessions_selected_count">
+        <item quantity="one">%1$d sélectionné</item>
+        <item quantity="other">%1$d sélectionnés</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_title">
+        <item quantity="one">Supprimer %1$d chat ?</item>
+        <item quantity="other">Supprimer %1$d chats ?</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_detail">
+        <item quantity="one">Ce chat et ses messages sont supprimés de la gateway. Cette action est irréversible.</item>
+        <item quantity="other">Ces %1$d chats et leurs messages sont supprimés de la gateway. Cette action est irréversible.</item>
+    </plurals>
+    <plurals name="sessions_undo_many_toast">
+        <item quantity="one">%2$d chat (%1$s)</item>
+        <item quantity="other">%2$d chats (%1$s)</item>
+    </plurals>
+    <string name="sessions_row_selected">Sélectionné</string>
+    <string name="sessions_row_not_selected">Non sélectionné</string>
 </resources>

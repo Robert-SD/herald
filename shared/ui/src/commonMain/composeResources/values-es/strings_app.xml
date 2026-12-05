@@ -77,6 +77,27 @@
     <string name="app_offline_retrying">Sin conexión · reintento en %1$d s</string>
     <string name="app_session_expired">Sesión caducada</string>
     <string name="app_connection_refused">Conexión rechazada</string>
+    <string name="app_failure_host_not_found">No se encuentra %1$s.</string>
+    <string name="app_failure_refused">%1$s rechazó la conexión. ¿Está en marcha el gateway?</string>
+    <string name="app_failure_no_route">No hay ruta a %1$s. ¿Está este dispositivo en su red?</string>
+    <string name="app_failure_connect_timeout">%1$s no respondió.</string>
+    <string name="app_failure_offline">Este dispositivo no tiene conexión.</string>
+    <string name="app_failure_tls_untrusted">El certificado de %1$s no es de confianza.</string>
+    <string name="app_failure_tls_hostname">El certificado no coincide con %1$s.</string>
+    <string name="app_failure_tls_expired">El certificado de %1$s caducó.</string>
+    <string name="app_failure_tls_client_cert">%1$s pide un certificado de cliente.</string>
+    <string name="app_failure_tls_handshake">No se pudo crear una conexión segura con %1$s.</string>
+    <string name="app_failure_gateway_down">%1$s respondió %2$d: el gateway que hay detrás no está en marcha.</string>
+    <string name="app_failure_server_error">%1$s respondió %2$d: el gateway tuvo un error.</string>
+    <string name="app_failure_login_redirect">%1$s envió la app a una página de inicio de sesión.</string>
+    <string name="app_failure_no_chat_route">%1$s no tiene endpoint de chat (/api/ws).</string>
+    <string name="app_failure_forbidden">%1$s rechazó la conexión del chat.</string>
+    <string name="app_failure_ticket_rejected">%1$s no aceptó el inicio de sesión de la conexión.</string>
+    <string name="app_failure_session_expired">Tu sesión en %1$s caducó.</string>
+    <string name="app_failure_no_response">%1$s se conectó pero no respondió a tiempo.</string>
+    <string name="app_failure_unexpected_reply">%1$s respondió con algo que no es Hermes.</string>
+    <string name="app_failure_closed">La conexión con %1$s se cerró (%2$d).</string>
+    <string name="app_failure_dropped">La conexión con %1$s se cortó.</string>
     <string name="app_sign_in_again">Tu sesión caducó. Vuelve a iniciar sesión.</string>
     <string name="app_chat_fallback_title">Chat</string>
     <string name="app_untitled_session">Sesión sin título</string>
@@ -205,9 +226,6 @@
     <string name="wallpaper_not_an_image">Ese archivo no es una imagen que Kyllene pueda leer.</string>
     <string name="wallpaper_read_failed">No se pudo leer esa imagen.</string>
 
-    <string name="update_renamed">Herald ahora es Kyllene</string>
-    <string name="update_renamed_detail">La misma app con nuevo nombre e icono. Tu sesión, tus chats y tus ajustes se mantienen.</string>
-    <string name="update_got_it">Entendido</string>
 
     <string name="gateways_title">Gateways</string>
     <string name="gateways_detail">Cada Gateway es su propio Hermes, con sus propios perfiles y chats.</string>
@@ -226,6 +244,11 @@
     <string name="gateways_pick">Elegir…</string>
     <string name="gateways_change">Cambiar…</string>
     <string name="gateways_clear">Quitar</string>
+    <string name="gateways_same_machine">Misma máquina que…</string>
+    <string name="gateways_same_machine_detail">Cuando “%1$s” deje de responder, Kyllene pasará a otra dirección guardada para la misma máquina.</string>
+    <string name="gateways_same_machine_none">Ninguna</string>
+    <string name="gateways_same_machine_as">Misma máquina que %1$s</string>
+    <string name="gateways_failed_over">No se pudo llegar a %1$s. Se cambió a %2$s.</string>
 
     <string name="connect_welcome">Te damos la bienvenida a Kyllene</string>
     <string name="connect_welcome_detail">Conéctate a tu Gateway de Hermes Agent. No se envía nada hasta que inicies sesión.</string>
@@ -293,6 +316,8 @@
     <string name="signin_with_browser">Iniciar sesión con el navegador</string>
     <string name="signin_waiting_browser">Esperando al navegador…</string>
     <string name="signin_finish_in_browser">Termina de iniciar sesión en la página que se abrió. Kyllene vuelve sola cuando acabes.</string>
+    <string name="signin_battery_restricted">El uso de batería de Kyllene está en Restringido, así que Android no deja que el navegador devuelva el inicio de sesión. Permite el uso en segundo plano y vuelve aquí.</string>
+    <string name="signin_battery_settings">Ajustes de batería</string>
     <string name="signin_different_gateway">Usar otro Gateway</string>
     <string name="signin_gateway_chip">Gateway %1$s</string>
     <string name="signin_or">o</string>
@@ -346,7 +371,8 @@
     <string name="check_fix_wait_a_minute">Espera un minuto y vuelve a intentarlo.</string>
     <string name="check_fix_sign_in_or_update">Vuelve a iniciar sesión; si sigue fallando, actualiza Hermes.</string>
     <string name="check_fix_update_hermes_try_again">Actualiza Hermes y vuelve a intentarlo.</string>
-    <string name="check_fix_update_hermes">Actualiza Hermes en el servidor.</string>
+    <string name="hermes_unsupported_version">Kyllene necesita Hermes Agent 0.22 o posterior. Ejecuta `hermes update`.</string>
+    <string name="check_fix_proxy_forwards_ws">Comprueba que el proxy reenvía /api/ws.</string>
     <string name="check_fix_agent_running">Comprueba que el Gateway del agente está en marcha en el servidor. Detrás de un proxy, permite las actualizaciones WebSocket en /api/ws.</string>
     <string name="check_fix_exact_address">Usa exactamente la dirección para la que está configurado el panel y comprueba que el chat integrado está activado.</string>
     <string name="check_fix_access_token_or_proxy">Detrás de Cloudflare Access, añade un token de servicio para este Gateway. Si no, comprueba que el proxy reenvía /api/ws.</string>

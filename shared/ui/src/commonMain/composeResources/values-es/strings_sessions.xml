@@ -46,6 +46,7 @@
     <string name="sessions_filter_needs_you">Te esperan</string>
     <string name="sessions_section_threads">Hilos</string>
     <string name="sessions_section_pinned">Fijados</string>
+    <string name="sessions_section_recent">Recientes</string>
     <string name="sessions_show_threads">Mostrar hilos</string>
     <string name="sessions_hide_threads">Ocultar hilos</string>
     <string name="sessions_show_pinned">Mostrar chats fijados</string>
@@ -107,6 +108,8 @@
     <!-- A chat's actions -->
     <string name="sessions_pin">Fijar</string>
     <string name="sessions_unpin">Desfijar</string>
+    <string name="sessions_mark_read">Marcar como leído</string>
+    <string name="sessions_mark_unread">Marcar como no leído</string>
     <string name="sessions_archive">Archivar</string>
     <string name="sessions_unarchive">Desarchivar</string>
     <string name="sessions_archived">Archivado</string>
@@ -153,6 +156,10 @@
     <string name="sessions_new_project">Nuevo proyecto</string>
     <string name="sessions_project_options">Opciones de %1$s</string>
     <string name="sessions_choose_project">Elegir un proyecto</string>
+    <string name="sessions_move_to_project">Mover a un proyecto</string>
+    <string name="sessions_move_running">Ese chat está en marcha. Muévelo cuando termine.</string>
+    <string name="sessions_move_failed">No se pudo mover el chat.</string>
+    <string name="sessions_move_no_targets">Ningún otro proyecto tiene una carpeta.</string>
     <string name="sessions_delete_project">Eliminar proyecto</string>
     <string name="sessions_save_as_project">Guardar como proyecto</string>
     <string name="sessions_choose_folder">Elegir una carpeta</string>
@@ -175,7 +182,6 @@
     <string name="sessions_delete_project_detail">«%1$s» se elimina del gateway. Sus chats se quedan y vuelven a agruparse por carpeta.</string>
     <string name="sessions_not_connected">Sin conexión.</string>
     <string name="sessions_cant_make_folders">Esta versión no puede crear carpetas.</string>
-    <string name="sessions_gateway_cant_change_projects">Este gateway no puede cambiar proyectos.</string>
     <string name="sessions_project_change_failed">No se pudo cambiar el proyecto.</string>
 
     <!-- Account and profiles -->
@@ -303,6 +309,11 @@
     <string name="sessions_preset_mondays">Lunes 9:00</string>
     <string name="sessions_preset_once">Una vez, en 1 h</string>
     <string name="sessions_routine_name_example">Resumen matutino</string>
+    <string name="sessions_job_model">Modelo</string>
+    <string name="sessions_job_model_default">El predeterminado del perfil</string>
+    <string name="sessions_job_model_clear">Usar el predeterminado del perfil</string>
+    <string name="sessions_job_model_hint">Las ejecuciones usan el modelo predeterminado del perfil, salvo que elijas uno para esta tarea.</string>
+    <string name="sessions_job_model_note">Solo lo usan las ejecuciones de esta tarea. El predeterminado del perfil no cambia.</string>
     <string name="sessions_deliver_to">Entregar en</string>
     <string name="sessions_deliver_no_home">%1$s no tiene canal principal en el gateway, así que las ejecuciones no tendrían a dónde ir.</string>
     <string name="sessions_deliver_bot_chat_detail">Cada ejecución deja su resultado en %1$s como un mensaje que el bot lee y responde, así que cada ejecución le cuesta un turno más.</string>
@@ -476,4 +487,44 @@
     <string name="sessions_config_refresh_failed">No se pudo actualizar</string>
     <string name="sessions_config_save_failed">No se pudo guardar %1$s</string>
     <string name="sessions_config_yaml_saved">config.yaml guardado</string>
+
+    <!-- Sidebar redesign: Hub, date groups, and multi-select -->
+    <string name="sessions_tab_hub">Centro</string>
+    <string name="sessions_hub_activity">Actividad</string>
+    <string name="sessions_hub_agent">Agente</string>
+    <string name="sessions_hub_inbox_detail">Informes de tareas programadas</string>
+    <string name="sessions_hub_scheduled_detail">Ejecuciones y rutinas automáticas</string>
+    <string name="sessions_hub_archived_detail">Chats ocultos que puedes retomar</string>
+    <string name="sessions_hub_capabilities_detail">Habilidades, herramientas y MCP</string>
+    <string name="sessions_hub_plugins_detail">Extensiones y páginas del gateway</string>
+    <string name="sessions_hub_insights_detail">Uso, coste y herramientas frecuentes</string>
+    <string name="sessions_hub_config_detail">Ajustes de Hermes y config.yaml</string>
+    <string name="sessions_group_today">Hoy</string>
+    <string name="sessions_group_yesterday">Ayer</string>
+    <string name="sessions_group_previous_week">Últimos 7 días</string>
+    <string name="sessions_group_older">Anteriores</string>
+    <string name="sessions_select">Seleccionar</string>
+    <string name="sessions_select_chat">Seleccionar %1$s</string>
+    <string name="sessions_select_chats">Seleccionar chats</string>
+    <string name="sessions_select_all">Seleccionar todo</string>
+    <string name="sessions_deselect_all">Limpiar</string>
+    <string name="sessions_cancel_selection">Cancelar selección</string>
+    <plurals name="sessions_selected_count">
+        <item quantity="one">%1$d seleccionado</item>
+        <item quantity="other">%1$d seleccionados</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_title">
+        <item quantity="one">¿Eliminar %1$d chat?</item>
+        <item quantity="other">¿Eliminar %1$d chats?</item>
+    </plurals>
+    <plurals name="sessions_delete_chats_detail">
+        <item quantity="one">Este chat y sus mensajes se eliminan del gateway. Esto no se puede deshacer.</item>
+        <item quantity="other">Estos %1$d chats y sus mensajes se eliminan del gateway. Esto no se puede deshacer.</item>
+    </plurals>
+    <plurals name="sessions_undo_many_toast">
+        <item quantity="one">%1$s: %2$d chat</item>
+        <item quantity="other">%1$s: %2$d chats</item>
+    </plurals>
+    <string name="sessions_row_selected">Seleccionado</string>
+    <string name="sessions_row_not_selected">No seleccionado</string>
 </resources>

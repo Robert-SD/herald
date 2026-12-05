@@ -22,7 +22,7 @@
     <string name="channel_inbox_failed_name">Tâches en échec</string>
     <string name="channel_inbox_failed_description">L’exécution d’une tâche planifiée a échoué.</string>
     <string name="channel_voice_name">Conversation vocale</string>
-    <string name="channel_voice_description">Affichée pendant une conversation vocale, écran éteint ou dans une autre app.</string>
+    <string name="channel_voice_description">Affichée pendant une conversation vocale ou la lecture à voix haute d’une réponse, écran éteint ou dans une autre app.</string>
     <string name="channel_calls_name">Appels pour une réponse</string>
     <string name="channel_calls_description">Une approbation ou une question sonne comme un appel (Paramètres → Outils du téléphone → Appels).</string>
     <string name="channel_phone_tools_name">Outils du téléphone</string>
@@ -37,6 +37,13 @@
     <string name="notification_voice_title">Conversation vocale</string>
     <string name="notification_voice_text">En ligne avec Hermes</string>
     <string name="notification_voice_end">Terminer</string>
+    <string name="notification_read_aloud_title">Lecture à voix haute</string>
+    <string name="notification_read_aloud_text">Lecture d’une réponse</string>
+    <string name="notification_read_aloud_stop">Arrêter</string>
+    <string name="notification_read_aloud_pause">Pause</string>
+    <string name="notification_read_aloud_resume">Reprendre</string>
+    <string name="notification_sign_in_title">Connexion en cours…</string>
+    <string name="notification_sign_in_text">En attente du retour depuis le navigateur</string>
 
     <string name="notification_approve_title">Autoriser cette commande ?</string>
     <string name="notification_question_title">Hermes a une question</string>
@@ -59,7 +66,6 @@
     <string name="notification_deny">Refuser</string>
 
     <string name="notification_turn_failed_text">Le tour a échoué.</string>
-    <string name="notification_done">Terminé.</string>
     <string name="notification_finished">Fini.</string>
     <string name="notification_message_hermes">Écrire à Hermes</string>
     <string name="notification_turn_failed">Échec du tour</string>
@@ -81,11 +87,11 @@
     <string name="notification_answer_not_connected">Non connecté au Gateway. Ouvrez Kyllene pour répondre.</string>
 
     <string name="call_needs_microphone">Kyllene a besoin du micro pour les appels. La question est dans la conversation.</string>
-    <string name="call_new_session">Nouvelle session</string>
 
     <string name="phone_allow">Autoriser</string>
     <string name="phone_deny">Refuser</string>
     <string name="phone_question_change">L’agent veut modifier votre téléphone</string>
+    <string name="phone_unlock_before_approval">Déverrouillez votre téléphone avant d’approuver cette action.</string>
     <string name="phone_list_separator">", "</string>
     <string name="phone_sentence">%1$s.</string>
 
@@ -168,4 +174,11 @@
     <string name="phone_place_not_accepted">il n’a pas été accepté</string>
     <string name="phone_place_no_reach">Kyllene n’a pas pu joindre le Gateway</string>
     <string name="phone_place_refused">le Gateway l’a refusé</string>
+    <string name="channel_live_update_name">Mises à jour en direct</string>
+    <string name="notification_live_idle">Inactif</string>
+    <string name="notification_live_working">En cours</string>
+    <string name="notification_live_approval">En attente d’approbation</string>
+    <string name="notification_live_waiting">Attend votre réponse</string>
+    <string name="notification_live_open">Ouvrir</string>
+    <string name="notification_live_review">Consulter dans la conversation</string>
 </resources>

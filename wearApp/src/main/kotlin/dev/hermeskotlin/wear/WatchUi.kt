@@ -2,6 +2,7 @@ package dev.hermeskotlin.wear
 
 import android.app.role.RoleManager
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.content.Intent
 import android.media.AudioManager
 import android.os.SystemClock
@@ -53,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -93,6 +95,7 @@ import androidx.wear.compose.material3.timeTextSeparator
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
+import dev.hermeskotlin.wearlink.CallPicture
 import dev.hermeskotlin.wearlink.ReplyPhase
 import dev.hermeskotlin.wearlink.WatchAccent
 import kotlinx.coroutines.delay
@@ -169,11 +172,13 @@ fun HeraldWatchApp(
                         onFinishRecording = onFinishRecording,
                         onDismissListeningError = onDismissListeningError,
                         onChats = { nav.navigate(CHATS) },
+                        onHistory = { nav.navigate(HISTORY) },
                     )
                 }
                 composable(CHATS) {
                     ChatsScreen(link = link, store = store, onPicked = { nav.popBackStack() }, onSettings = { nav.navigate(SETTINGS) })
                 }
+                composable(HISTORY) { WatchHistoryScreen(link, store, speech) }
                 composable(SETTINGS) { SettingsScreen(link = link, store = store) }
             }
         }
@@ -246,6 +251,7 @@ private fun TalkScreen(
     onFinishRecording: () -> Unit,
     onDismissListeningError: () -> Unit,
     onChats: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     val turn by link.turn.collectAsState()
     val phone by link.phone.collectAsState()
@@ -324,7 +330,17 @@ private fun TalkScreen(
             }
         }
     }
-    ScreenScaffold(scrollState = listState, modifier = Modifier.halo(mood, MaterialTheme.colorScheme.primaryContainer)) { contentPadding -> content(contentPadding) }
+    ScreenScaffold(
+        scrollState = listState,
+        modifier = Modifier.halo(mood, MaterialTheme.colorScheme.primaryContainer),
+        edgeButton = {
+            if (chat.id != null || chat.botProfile != null) {
+                EdgeButton(onClick = onHistory, buttonSize = EdgeButtonSize.Medium) {
+                    Text(stringResource(R.string.wear_history_view), fontFamily = Geist, fontSize = 14.sp, maxLines = 1)
+                }
+            }
+        },
+    ) { contentPadding -> content(contentPadding) }
 }
 
 /**
@@ -335,6 +351,16 @@ private fun TalkScreen(
 @Composable
 private fun CallScreen(call: WatchCallState, mood: OrbMood, title: String, onMute: () -> Unit, onEnd: () -> Unit) {
     val context = LocalContext.current
+    val picture = remember(call.id, call.scope, call.picture) {
+        val bytes = call.scope?.let { call.picture?.bytesFor(call.id, it) }
+        bytes?.let {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(it, 0, it.size, bounds)
+            if (bounds.outWidth in 1..CallPicture.MAX_EDGE && bounds.outHeight in 1..CallPicture.MAX_EDGE) {
+                BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap()
+            } else null
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = maxWidth
         val h = maxHeight
@@ -360,6 +386,7 @@ private fun CallScreen(call: WatchCallState, mood: OrbMood, title: String, onMut
         HeraldOrb(
             mood = mood,
             level = call.level,
+            picture = picture,
             // Where the system shows the caller's picture: a little above the buttons, clear of the time.
             modifier = Modifier.size(w * 0.24f).align(Alignment.Center).offset(y = -h * 0.06f),
         )
@@ -916,4 +943,5 @@ internal fun activityLine(phase: ReplyPhase, activity: String?): WatchLine = act
 
 private const val TALK = "talk"
 private const val CHATS = "chats"
+private const val HISTORY = "history"
 private const val SETTINGS = "settings"

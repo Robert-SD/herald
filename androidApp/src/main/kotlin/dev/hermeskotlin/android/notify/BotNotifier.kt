@@ -2,10 +2,12 @@ package dev.hermeskotlin.android.notify
 
 import android.content.Context
 import dev.hermeskotlin.core.bots.Bot
+import dev.hermeskotlin.core.bots.BotLook
 import dev.hermeskotlin.core.bots.BotsApi
+import dev.hermeskotlin.core.bots.botLook
 import dev.hermeskotlin.core.bots.forRoster
 import dev.hermeskotlin.core.chat.ChatHost
-import dev.hermeskotlin.core.chat.TranscriptRows
+import dev.hermeskotlin.core.chat.readableReplyText
 import dev.hermeskotlin.core.connection.ConnectionState
 import dev.hermeskotlin.core.connection.GatewayConnection
 import dev.hermeskotlin.core.gateway.GatewayRepository
@@ -21,6 +23,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.collectLatest
@@ -55,6 +59,7 @@ class BotNotifier(
     private val gateways: GatewayRepository,
     private val settings: SettingsStore,
     private val notifications: ChatNotifications,
+    private val wear: dev.hermeskotlin.android.wear.WearCompanion,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val lock = Mutex()
@@ -63,6 +68,9 @@ class BotNotifier(
     private val seen = mutableMapOf<String, String>()
     private val pictures = mutableMapOf<String, ByteArray>()
     private var roster: List<Bot> = emptyList()
+    private var liveUpdateAppearance = emptyMap<String, LiveUpdateAppearance>()
+    private val _liveUpdateAppearanceRevision = MutableStateFlow(0L)
+    internal val liveUpdateAppearanceRevision = _liveUpdateAppearanceRevision.asStateFlow()
 
     /** The bot whose permanent chat [storedSessionId] is, as the last roster read knew it. */
     fun botWithChat(storedSessionId: String): Bot? =
@@ -80,7 +88,26 @@ class BotNotifier(
 
     private fun savedRoster(): List<Bot> = rosterPrefs.getString(KEY_ROSTER, null)?.let {
         runCatching { HermesJson.decodeFromString(ListSerializer(Bot.serializer()), it) }.getOrNull()
-    }.orEmpty().also { if (it.isNotEmpty()) roster = it }
+    }.orEmpty().also { if (it.isNotEmpty()) updateRoster(it) }
+
+    private fun updateRoster(bots: List<Bot>) {
+        roster = bots
+        // Roster order and message activity can change without changing any Live Update portrait.
+        val appearance = buildMap {
+            for (bot in bots) {
+                val chat = bot.canonicalSession ?: continue
+                val meta = bot.meta
+                val ignoresFaceCopy = meta.imageKind != "photo" && meta.shape != null
+                val entry = LiveUpdateAppearance(bot.name, bot.label, botLook(bot), ignoresFaceCopy)
+                chat.id?.let { putIfAbsent(it, entry) }
+                chat.openId?.let { putIfAbsent(it, entry) }
+            }
+        }
+        if (appearance != liveUpdateAppearance) {
+            liveUpdateAppearance = appearance
+            _liveUpdateAppearanceRevision.value++
+        }
+    }
 
     private fun saveRoster(bots: List<Bot>) {
         // Only what notifications need: no session previews kept on disk.
@@ -100,12 +127,11 @@ class BotNotifier(
             // Shortcut updates count against Android's rate limit in the background, which bot notifications need:
             // only a change publishes, and a refused one is tried again at the next.
             var callShortcut: Pair<String?, ByteArray?>? = null
-            val watchDisplay = dev.hermeskotlin.android.wear.CallDisplayPublisher(context)
             suspend fun show(url: String?, target: CallTarget?, pictureKnown: Boolean) = withContext(Dispatchers.IO) {
                 if (callShortcut?.let { it.first == url && it.second === callPicture } != true) {
                     callShortcut = if (BotShortcuts.publishCall(context, callPicture)) url to callPicture else null
                 }
-                watchDisplay.publish(url, target, callPicture, pictureKnown)
+                wear.publishCallDisplay(url, target, callPicture, pictureKnown)
             }
             // Connected or not is all that counts here: every other state change would publish again for nothing.
             combine(settings.settings.filterNotNull(), gateways.list, connection.state.map { it is ConnectionState.Connected }) { prefs, gateways, connected ->
@@ -187,7 +213,7 @@ class BotNotifier(
         } catch (_: Exception) {
             return@withLock
         }
-        roster = bots
+        updateRoster(bots)
         if (watch) {
             saveRoster(bots)
             bots.forEach { bot -> scope.launch { runCatching { api.watch(bot.name) } } }
@@ -226,15 +252,19 @@ class BotNotifier(
         val url = gateways.current()?.gatewayUrl ?: return null
         val page = sessions.messages(url, storedId, limit = LAST_ROWS, profile = bot.name) as? ApiResult.Success ?: return null
         val last = page.value.messages.lastOrNull { it.role == "user" || it.role == "assistant" } ?: return null
-        if (last.role != "assistant" || last.isHidden || last.displayKind == "failed_turn") return null
-        return last.text.trim().takeUnless { it.isEmpty() || TranscriptRows.isSilence(it) }
+        return last.readableReplyText()
     }
 
     private suspend fun loadPictures(bots: List<Bot>) {
         bots.filter { it.hasAvatar && it.name !in pictures }.forEach { bot ->
-            runCatching { api.avatar(bot.name) }.getOrNull()?.let { pictures[bot.name] = it }
+            runCatching { api.avatar(bot.name) }.getOrNull()?.let {
+                pictures[bot.name] = it
+                _liveUpdateAppearanceRevision.value++
+            }
         }
     }
+
+    private data class LiveUpdateAppearance(val botName: String, val label: String, val look: BotLook, val ignoresFaceCopy: Boolean)
 
     private companion object {
         const val DEBOUNCE_MS = 1_500L

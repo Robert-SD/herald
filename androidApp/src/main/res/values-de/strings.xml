@@ -22,7 +22,7 @@
     <string name="channel_inbox_failed_name">Fehlgeschlagene Jobs</string>
     <string name="channel_inbox_failed_description">Ein Lauf eines geplanten Jobs ist fehlgeschlagen.</string>
     <string name="channel_voice_name">Sprachchat</string>
-    <string name="channel_voice_description">Wird angezeigt, während ein Sprachchat bei ausgeschaltetem Bildschirm oder in einer anderen App weiterläuft.</string>
+    <string name="channel_voice_description">Wird angezeigt, solange ein Sprachchat oder eine vorgelesene Antwort bei ausgeschaltetem Bildschirm oder mit einer anderen App im Vordergrund weiterläuft.</string>
     <string name="channel_calls_name">Anrufe für eine Antwort</string>
     <string name="channel_calls_description">Eine Freigabe oder eine Frage klingelt wie ein Anruf (Einstellungen → Telefon-Tools → Anrufe).</string>
     <string name="channel_phone_tools_name">Telefon-Tools</string>
@@ -37,6 +37,13 @@
     <string name="notification_voice_title">Sprachchat</string>
     <string name="notification_voice_text">Im Gespräch mit Hermes</string>
     <string name="notification_voice_end">Beenden</string>
+    <string name="notification_read_aloud_title">Wird vorgelesen</string>
+    <string name="notification_read_aloud_text">Eine Antwort wird vorgelesen</string>
+    <string name="notification_read_aloud_stop">Stopp</string>
+    <string name="notification_read_aloud_pause">Pause</string>
+    <string name="notification_read_aloud_resume">Fortsetzen</string>
+    <string name="notification_sign_in_title">Anmeldung wird abgeschlossen…</string>
+    <string name="notification_sign_in_text">Warte darauf, dass der Browser dich zurückbringt</string>
 
     <string name="notification_approve_title">Diesen Befehl erlauben?</string>
     <string name="notification_question_title">Hermes hat eine Frage</string>
@@ -58,7 +65,6 @@
     <string name="notification_deny">Ablehnen</string>
 
     <string name="notification_turn_failed_text">Der Durchlauf ist fehlgeschlagen.</string>
-    <string name="notification_done">Fertig.</string>
     <string name="notification_finished">Abgeschlossen.</string>
     <string name="notification_message_hermes">Nachricht an Hermes</string>
     <string name="notification_turn_failed">Durchlauf fehlgeschlagen</string>
@@ -80,11 +86,11 @@
     <string name="notification_answer_not_connected">Nicht mit dem Gateway verbunden. Öffne Kyllene, um zu antworten.</string>
 
     <string name="call_needs_microphone">Kyllene braucht für Anrufe das Mikrofon. Die Frage steht im Chat.</string>
-    <string name="call_new_session">Neue Sitzung</string>
 
     <string name="phone_allow">Erlauben</string>
     <string name="phone_deny">Ablehnen</string>
     <string name="phone_question_change">Der Agent möchte etwas an deinem Telefon ändern</string>
+    <string name="phone_unlock_before_approval">Entsperre dein Telefon, bevor du diese Aktion bestätigst.</string>
     <string name="phone_list_separator">", "</string>
     <string name="phone_sentence">%1$s.</string>
 
@@ -166,4 +172,11 @@
     <string name="phone_place_not_accepted">es wurde nicht angenommen</string>
     <string name="phone_place_no_reach">Kyllene hat das Gateway nicht erreicht</string>
     <string name="phone_place_refused">das Gateway hat es abgelehnt</string>
+    <string name="channel_live_update_name">Live-Updates</string>
+    <string name="notification_live_idle">Inaktiv</string>
+    <string name="notification_live_working">In Arbeit</string>
+    <string name="notification_live_approval">Wartet auf Genehmigung</string>
+    <string name="notification_live_waiting">Braucht dich</string>
+    <string name="notification_live_open">Öffnen</string>
+    <string name="notification_live_review">Im Chat prüfen</string>
 </resources>
